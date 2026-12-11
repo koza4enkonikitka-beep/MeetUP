@@ -20,7 +20,6 @@ Dialog {
         commentField.text = data && data.comment ? data.comment : ""
         errorText.text = ""
         open()
-        nameField.forceActiveFocus()
     }
 
     contentItem: ColumnLayout {

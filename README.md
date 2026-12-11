@@ -55,7 +55,7 @@ cmake -S . -B build-android -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="<vcpkg>/scripts/buildsystems/vcpkg.cmake" \
   -DVCPKG_TARGET_TRIPLET=arm64-android \
   -DANDROID_ABI=arm64-v8a \
-  -DANDROID_PLATFORM=26 \
+  -DANDROID_PLATFORM=28 \
   -DSQLCIPHER_ROOT="<deps-prefix>" \
   -DQt6_DIR="<Qt>/<version>/android_arm64_v8a/lib/cmake/Qt6"
 cmake --build build-android
@@ -102,4 +102,4 @@ ctest --test-dir build-desktop --output-on-failure
 
 ## Ограничения текущей поставки
 
-Исходный проект подготовлен, но на машине создания не установлены Qt, JDK и Android SDK. Поэтому компиляция, запуск тестов, визуальная проверка и APK не подтверждены. Для production также нужны релизная подпись, проверка OAuth на реальном keystore и тест синхронизации минимум на двух устройствах.
+Сборка Android APK, установка на Samsung SM-S918B (Android 17, ARM64), создание базы и её повторное открытие после перезапуска проверены. Для production также нужны релизная подпись, проверка OAuth на реальном keystore и тест синхронизации минимум на двух устройствах.

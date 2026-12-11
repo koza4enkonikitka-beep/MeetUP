@@ -9,7 +9,7 @@ public class MeetUpActivity extends QtActivity {
     private static native void nativeOAuthCallback(String url);
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         handleIntent(getIntent());
     }

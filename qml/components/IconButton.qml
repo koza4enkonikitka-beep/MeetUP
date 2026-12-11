@@ -12,7 +12,9 @@ Button {
     hoverEnabled: true
     contentItem: Image {
         source: root.iconSource
-        sourceSize: Qt.size(28, 28)
+        width: root.availableWidth
+        height: root.availableHeight
+        sourceSize: Qt.size(Math.max(1, root.availableWidth), Math.max(1, root.availableHeight))
         fillMode: Image.PreserveAspectFit
     }
     background: Rectangle {

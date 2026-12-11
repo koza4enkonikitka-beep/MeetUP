@@ -21,6 +21,16 @@ Page {
                 Text { text: "MeetUP"; color: Theme.text; font.pixelSize: 28; font.weight: Font.Bold }
                 Text { text: "Мероприятия и гости"; color: Theme.textMuted; font.pixelSize: 13 }
             }
+            AppButton {
+                text: Theme.darkMode ? "Светлая" : "Тёмная"
+                primary: false
+                implicitWidth: 88
+                implicitHeight: 54
+                padding: 8
+                font.pixelSize: 13
+                ToolTip.text: Theme.darkMode ? "Включить светлую тему" : "Включить тёмную тему"
+                onClicked: Theme.darkMode = !Theme.darkMode
+            }
             IconButton {
                 iconSource: "qrc:/qt/qml/MeetUP/assets/icons/cloud.svg"
                 ToolTip.text: "Google Drive"
@@ -69,17 +79,23 @@ Page {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
-                        IconButton {
-                            implicitWidth: 38; implicitHeight: 38; padding: 8
-                            iconSource: "qrc:/qt/qml/MeetUP/assets/icons/edit.svg"
-                            ToolTip.text: "Редактировать"
+                        AppButton {
+                            text: "Изменить"
+                            primary: false
+                            implicitHeight: 38
+                            Layout.preferredWidth: 86
+                            padding: 7
+                            font.pixelSize: 12
                             onClicked: eventDialog.openFor(app.eventById(eventId))
                         }
-                        IconButton {
-                            implicitWidth: 38; implicitHeight: 38; padding: 8
-                            iconSource: "qrc:/qt/qml/MeetUP/assets/icons/delete.svg"
-                            backgroundColor: "#FDECEC"
-                            ToolTip.text: "Удалить"
+                        AppButton {
+                            text: "Удалить"
+                            primary: false
+                            danger: true
+                            implicitHeight: 38
+                            Layout.preferredWidth: 78
+                            padding: 7
+                            font.pixelSize: 12
                             onClicked: { confirmDelete.eventId = eventId; confirmDelete.open() }
                         }
                     }

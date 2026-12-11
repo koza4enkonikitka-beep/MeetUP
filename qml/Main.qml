@@ -14,8 +14,10 @@ ApplicationWindow {
     minimumHeight: 620
     title: "MeetUP"
     color: Theme.background
-    Material.theme: Material.Light
+    Material.theme: Theme.darkMode ? Material.Dark : Material.Light
     Material.accent: Theme.primary
+    Material.background: Theme.surface
+    Material.foreground: Theme.text
 
     Loader {
         anchors.fill: parent

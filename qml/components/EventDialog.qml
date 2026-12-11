@@ -23,7 +23,6 @@ Dialog {
         templateBox.currentIndex = data && data.ticketTemplate !== undefined ? data.ticketTemplate : 0
         errorText.text = ""
         open()
-        nameField.forceActiveFocus()
     }
 
     FileDialog {
@@ -40,14 +39,6 @@ Dialog {
 
     contentItem: ColumnLayout {
         spacing: 14
-        Text {
-            text: root.title
-            color: Theme.text
-            font.pixelSize: 22
-            font.weight: Font.DemiBold
-            Layout.fillWidth: true
-            wrapMode: Text.Wrap
-        }
         TextField {
             id: nameField
             Layout.fillWidth: true

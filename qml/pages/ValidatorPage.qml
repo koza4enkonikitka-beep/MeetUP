@@ -13,6 +13,7 @@ Page {
     background: Rectangle { color: Theme.background }
 
     Component.onCompleted: {
+        app.scanner.videoSink = videoOutput.videoSink
         app.scanner.enabled = true
         if (!app.cameraPermissionGranted) app.requestCameraPermission()
         if (eventBox.currentValue) app.selectEvent(eventBox.currentValue)
@@ -97,7 +98,6 @@ Page {
                 id: captureSession
                 videoOutput: videoOutput
                 camera: camera
-                videoSink: app.scanner.videoSink
             }
             Rectangle {
                 anchors.centerIn: parent

@@ -91,7 +91,7 @@ void Database::setError(const QString &message) const
 }
 
 bool Database::openWithRawKey(const QString &path, const QByteArray &key,
-                              bool create, sqlite3 **handle)
+                              bool create, sqlite3 **handle, const QByteArray *newSalt)
 {
     sqlite3 *database = nullptr;
     const int flags = SQLITE_OPEN_READWRITE | (create ? SQLITE_OPEN_CREATE : 0);
@@ -114,6 +114,16 @@ bool Database::openWithRawKey(const QString &path, const QByteArray &key,
         sqlite3_close(database);
         return false;
     }
+    if (newSalt) {
+        const QString saltSql = QStringLiteral("PRAGMA cipher_salt = \"x'%1'\";")
+            .arg(QString::fromLatin1(newSalt->toHex()));
+        if (sqlite3_exec(database, saltSql.toUtf8().constData(), nullptr, nullptr, &sqlError) != SQLITE_OK) {
+            setError(sqlError ? QString::fromUtf8(sqlError) : QStringLiteral("SQLCipher rejected the salt"));
+            sqlite3_free(sqlError);
+            sqlite3_close(database);
+            return false;
+        }
+    }
 
     sqlite3_stmt *test = nullptr;
     const bool valid = sqlite3_prepare_v2(database, "SELECT count(*) FROM sqlite_master;", -1, &test, nullptr) == SQLITE_OK
@@ -134,10 +144,17 @@ bool Database::open(const QString &passphrase)
 {
     close();
     m_lastError.clear();
+    const QFileInfo databaseInfo(m_filePath);
+    const bool newDatabase = !databaseInfo.exists() || databaseInfo.size() == 0;
+    const bool saltOnlyDatabase = databaseInfo.exists() && databaseInfo.size() == 16;
     QByteArray salt;
     QString error;
     if (!Crypto::saltForDatabase(m_filePath, &salt, &error)) {
         setError(error);
+        return false;
+    }
+    if (saltOnlyDatabase && !QFile::resize(m_filePath, 0)) {
+        setError(QStringLiteral("Не удалось заменить незавершённый файл базы."));
         return false;
     }
     QByteArray key;
@@ -145,7 +162,8 @@ bool Database::open(const QString &passphrase)
         setError(error);
         return false;
     }
-    if (!openWithRawKey(m_filePath, key, true, &m_db)) {
+    if (!openWithRawKey(m_filePath, key, true, &m_db,
+                        (newDatabase || saltOnlyDatabase) ? &salt : nullptr)) {
         key.fill('\0');
         return false;
     }

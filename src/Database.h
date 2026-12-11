@@ -59,7 +59,8 @@ private:
     bool createSchema();
     QByteArray signingSecret() const;
     bool validateDownload(const QString &path);
-    bool openWithRawKey(const QString &path, const QByteArray &key, bool create, sqlite3 **handle);
+    bool openWithRawKey(const QString &path, const QByteArray &key, bool create, sqlite3 **handle,
+                        const QByteArray *newSalt = nullptr);
     void setError(const QString &message) const;
 
     sqlite3 *m_db = nullptr;

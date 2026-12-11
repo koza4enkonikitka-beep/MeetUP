@@ -9,10 +9,21 @@
 #include <TextUtfEncoding.h>
 
 QrScanner::QrScanner(QObject *parent)
-    : QObject(parent), m_sink(new QVideoSink(this))
+    : QObject(parent)
 {
-    connect(m_sink, &QVideoSink::videoFrameChanged, this, &QrScanner::processFrame);
     m_throttle.start();
+}
+
+void QrScanner::setVideoSink(QVideoSink *sink)
+{
+    if (m_sink == sink)
+        return;
+    if (m_sink)
+        disconnect(m_sink, &QVideoSink::videoFrameChanged, this, &QrScanner::processFrame);
+    m_sink = sink;
+    if (m_sink)
+        connect(m_sink, &QVideoSink::videoFrameChanged, this, &QrScanner::processFrame);
+    emit videoSinkChanged();
 }
 
 void QrScanner::setEnabled(bool enabled)

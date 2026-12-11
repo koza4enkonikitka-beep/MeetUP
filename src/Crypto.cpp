@@ -69,16 +69,8 @@ bool Crypto::saltForDatabase(const QString &path, QByteArray *salt, QString *err
 #else
     QFile file(path);
     if (!file.exists()) {
-        const QByteArray generated = randomBytes(16); // SQLCipher reserves these bytes for its plain salt.
-        if (!file.open(QIODevice::WriteOnly | QIODevice::NewOnly)) {
-            *error = file.errorString();
-            return false;
-        }
-        if (file.write(generated) != generated.size() || !file.flush()) {
-            *error = file.errorString();
-            return false;
-        }
-        file.close();
+        *salt = randomBytes(16);
+        return true;
     }
 
     if (file.size() > 0 && file.size() < 16) {
