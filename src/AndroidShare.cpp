@@ -7,7 +7,7 @@
 #ifdef Q_OS_ANDROID
 #include <QJniEnvironment>
 #include <QJniObject>
-#include <QNativeInterface>
+#include <QtCore/qcoreapplication_platform.h>
 #endif
 
 bool AndroidShare::sharePng(const QString &absolutePath, QString *error)

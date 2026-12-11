@@ -89,9 +89,9 @@ find_library(SQLCIPHER_LIBRARY
     HINTS ${SQLCIPHER_ROOT} $ENV{SQLCIPHER_ROOT}
     PATH_SUFFIXES lib lib64)
 if(NOT SQLCIPHER_INCLUDE_DIR OR NOT SQLCIPHER_LIBRARY)
-    if(MEETUP_ALLOW_PLAIN_SQLITE AND NOT ANDROID)
-        message(WARNING "SQLCipher not found: building with UNENCRYPTED SQLite (desktop debug only). "
-                        "For Android release build SQLCipher and pass -DSQLCIPHER_ROOT=...")
+    if(MEETUP_ALLOW_PLAIN_SQLITE)
+        message(WARNING "SQLCipher not found: building with UNENCRYPTED SQLite. "
+                        "For encrypted builds compile SQLCipher and pass -DSQLCIPHER_ROOT=...")
         if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/third_party/sqlite/sqlite3.c")
             file(DOWNLOAD
                 https://www.sqlite.org/2024/sqlite-amalgamation-3460100.zip
@@ -188,7 +188,7 @@ set_target_properties(appMeetUP PROPERTIES
 if(ANDROID)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_PACKAGE_SOURCE_DIR
         ${CMAKE_CURRENT_SOURCE_DIR}/android)
-    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_MIN_SDK_VERSION 26)
+    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_MIN_SDK_VERSION 28)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_TARGET_SDK_VERSION 35)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_CODE 1)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_NAME ${PROJECT_VERSION})

@@ -344,7 +344,7 @@ bool AppController::cameraPermissionGranted() const
 #ifndef Q_OS_ANDROID
     return true;
 #else
-    return QCoreApplication::checkPermission(QCameraPermission()) == Qt::PermissionStatus::Granted;
+    return qApp->checkPermission(QCameraPermission()) == Qt::PermissionStatus::Granted;
 #endif
 }
 
