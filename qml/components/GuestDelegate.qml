@@ -84,14 +84,14 @@ SwipeDelegate {
             height: root.height
             iconSource: "qrc:/qt/qml/MeetUP/assets/icons/edit.svg"
             ToolTip.text: "Редактировать"
-            onClicked: { root.swipe.close(); root.editRequested(guestId) }
+            onPressed: { root.swipe.close(); root.editRequested(guestId) }
         }
         IconButton {
             width: root.width / 6
             height: root.height
             iconSource: "qrc:/qt/qml/MeetUP/assets/icons/share.svg"
             ToolTip.text: "Отправить билет"
-            onClicked: { root.swipe.close(); root.shareRequested(guestId) }
+            onPressed: { root.swipe.close(); root.shareRequested(guestId) }
         }
         IconButton {
             width: root.width / 6
@@ -99,7 +99,7 @@ SwipeDelegate {
             iconSource: "qrc:/qt/qml/MeetUP/assets/icons/delete.svg"
             backgroundColor: "#FDECEC"
             ToolTip.text: "Удалить"
-            onClicked: { root.swipe.close(); root.deleteRequested(guestId) }
+            onPressed: { root.swipe.close(); root.deleteRequested(guestId) }
         }
     }
 }
