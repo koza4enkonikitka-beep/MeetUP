@@ -12,6 +12,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QSaveFile>
+#include <QTcpSocket>
 #include <QUrlQuery>
 
 namespace {
@@ -52,7 +53,9 @@ DriveSync::DriveSync(Database *database, QObject *parent)
     m_signedIn = !m_settings.value(QStringLiteral("google/refreshToken")).toString().isEmpty();
     m_authTimer.setSingleShot(true);
     m_authTimer.setInterval(120000);
+    connect(&m_oauthServer, &QTcpServer::newConnection, this, &DriveSync::handleOAuthConnection);
     connect(&m_authTimer, &QTimer::timeout, this, [this]() {
+        m_oauthServer.close();
         m_pendingVerifier.clear();
         m_pendingState.clear();
         setBusy(false);
@@ -102,9 +105,9 @@ void DriveSync::setSignedIn(bool signedIn)
     emit signedInChanged();
 }
 
-QString DriveSync::redirectUri()
+QString DriveSync::redirectUri() const
 {
-    return QStringLiteral("com.meetup.app:/oauth2redirect");
+    return m_redirectUri;
 }
 
 void DriveSync::signIn()
@@ -113,6 +116,12 @@ void DriveSync::signIn()
         setStatus(QStringLiteral("Укажите OAuth Client ID из Google Cloud."));
         return;
     }
+    m_oauthServer.close();
+    if (!m_oauthServer.listen(QHostAddress::LocalHost, 0)) {
+        setStatus(QStringLiteral("Не удалось запустить локальный приём OAuth."));
+        return;
+    }
+    m_redirectUri = QStringLiteral("http://127.0.0.1:%1/oauth2redirect").arg(m_oauthServer.serverPort());
     m_pendingVerifier = QString::fromLatin1(Crypto::randomBytes(64).toBase64(
         QByteArray::Base64UrlEncoding | QByteArray::OmitTrailingEquals));
     m_pendingState = QString::fromLatin1(Crypto::randomBytes(24).toHex());
@@ -136,14 +145,54 @@ void DriveSync::signIn()
     setStatus(QStringLiteral("Завершите вход в браузере…"));
     if (!QDesktopServices::openUrl(url)) {
         m_authTimer.stop();
+        m_oauthServer.close();
         setBusy(false);
         setStatus(QStringLiteral("Не удалось открыть браузер Google."));
+    }
+}
+
+void DriveSync::handleOAuthConnection()
+{
+    while (QTcpSocket *socket = m_oauthServer.nextPendingConnection()) {
+        connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+        connect(socket, &QTcpSocket::readyRead, this, [this, socket]() {
+            QByteArray request = socket->property("request").toByteArray() + socket->readAll();
+            if (!request.contains("\r\n\r\n")) {
+                if (request.size() < 16384) {
+                    socket->setProperty("request", request);
+                    return;
+                }
+                socket->disconnectFromHost();
+                return;
+            }
+
+            const QList<QByteArray> parts = request.split(' ');
+            const QByteArray target = parts.value(1);
+            if (!target.startsWith("/oauth2redirect")) {
+                socket->write("HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+                socket->disconnectFromHost();
+                return;
+            }
+
+            const QByteArray body = "<!doctype html><meta charset=\"utf-8\"><title>MeetUP</title>"
+                "<body style=\"font-family:sans-serif;text-align:center;padding:40px\">"
+                "<h2>Вход в Google завершён</h2><p>Вернитесь в MeetUP.</p></body>";
+            const QByteArray response = "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+                + QByteArray("Content-Length: ") + QByteArray::number(body.size())
+                + "\r\nConnection: close\r\n\r\n" + body;
+            socket->write(response);
+            socket->flush();
+            socket->disconnectFromHost();
+            m_oauthServer.close();
+            handleOAuthCallback(QUrl(QStringLiteral("http://127.0.0.1") + QString::fromLatin1(target)));
+        });
     }
 }
 
 void DriveSync::handleOAuthCallback(const QUrl &url)
 {
     m_authTimer.stop();
+    m_oauthServer.close();
     const QUrlQuery query(url);
     if (query.queryItemValue(QStringLiteral("state")) != m_pendingState || m_pendingState.isEmpty()) {
         setBusy(false);
@@ -523,6 +572,7 @@ void DriveSync::saveBaseline(const QString &localHash, const QString &remoteMd5)
 void DriveSync::signOut()
 {
     m_authTimer.stop();
+    m_oauthServer.close();
     m_settings.remove(QStringLiteral("google/accessToken"));
     m_settings.remove(QStringLiteral("google/refreshToken"));
     m_settings.remove(QStringLiteral("google/expiry"));

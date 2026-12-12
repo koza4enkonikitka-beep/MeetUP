@@ -6,21 +6,29 @@ Button {
     id: root
     property string iconSource: ""
     property color backgroundColor: Theme.surfaceMuted
+    property int iconOffsetX: -5
     implicitWidth: 54
     implicitHeight: 54
     padding: 13
-    hoverEnabled: true
-    contentItem: Image {
-        source: root.iconSource
+    hoverEnabled: false
+    contentItem: Item {
         width: root.availableWidth
         height: root.availableHeight
-        sourceSize: Qt.size(Math.max(1, root.availableWidth), Math.max(1, root.availableHeight))
-        fillMode: Image.PreserveAspectFit
+        implicitWidth: 24
+        implicitHeight: 24
+        Image {
+            anchors.centerIn: parent
+            anchors.horizontalCenterOffset: root.iconOffsetX
+            width: 24
+            height: 24
+            source: Theme.darkMode ? root.iconSource.replace(/\.svg$/, "-white.svg") : root.iconSource
+            sourceSize: Qt.size(24, 24)
+            fillMode: Image.PreserveAspectFit
+        }
     }
     background: Rectangle {
         radius: 12
         color: root.down ? Theme.border : root.backgroundColor
     }
-    ToolTip.visible: hovered && ToolTip.text.length > 0
-    ToolTip.delay: 500
+    ToolTip.visible: false
 }

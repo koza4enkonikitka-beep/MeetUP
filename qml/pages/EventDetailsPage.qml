@@ -34,13 +34,9 @@ Page {
                 elide: Text.ElideRight
                 Layout.fillWidth: true
             }
-            AppButton {
-                text: "Изменить"
-                primary: false
-                implicitHeight: 44
-                Layout.preferredWidth: 105
-                padding: 10
-                font.pixelSize: 13
+            IconButton {
+                iconSource: "qrc:/qt/qml/MeetUP/assets/icons/edit.svg"
+                ToolTip.text: "Редактировать"
                 onClicked: eventDialog.openFor(root.info)
             }
         }

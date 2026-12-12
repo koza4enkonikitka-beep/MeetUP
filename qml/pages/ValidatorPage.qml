@@ -12,6 +12,13 @@ Page {
     property var scanResult: ({})
     background: Rectangle { color: Theme.background }
 
+    function continueScanning() {
+        resultVisible = false
+        scanResult = ({})
+        if (root.StackView.status === StackView.Active)
+            app.scanner.enabled = true
+    }
+
     Component.onCompleted: {
         app.scanner.videoSink = videoOutput.videoSink
         app.scanner.enabled = true
@@ -153,6 +160,12 @@ Page {
         }
     }
 
+    Timer {
+        interval: 1000
+        running: root.resultVisible && root.scanResult.kind === "green"
+        onTriggered: root.continueScanning()
+    }
+
     Rectangle {
         anchors.fill: parent
         visible: root.resultVisible
@@ -203,21 +216,12 @@ Page {
                 Layout.fillWidth: true
             }
             AppButton {
-                text: "Сканировать дальше"
+                visible: root.scanResult.kind !== "green"
+                text: "Продолжить"
                 primary: false
                 Layout.fillWidth: true
                 Layout.topMargin: 14
-                onClicked: {
-                    root.resultVisible = false
-                    root.scanResult = ({})
-                    app.scanner.enabled = true
-                }
-            }
-            AppButton {
-                text: "Вернуться к мероприятиям"
-                primary: false
-                Layout.fillWidth: true
-                onClicked: { root.resultVisible = false; app.stackView.pop() }
+                onClicked: root.continueScanning()
             }
         }
     }

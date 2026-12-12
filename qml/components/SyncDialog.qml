@@ -29,7 +29,7 @@ Dialog {
         TextField {
             id: clientIdField
             Layout.fillWidth: true
-            placeholderText: "OAuth Client ID Android"
+            placeholderText: "OAuth Client ID (Desktop app)"
             text: app.drive.clientId
             selectByMouse: true
             onEditingFinished: app.drive.clientId = text

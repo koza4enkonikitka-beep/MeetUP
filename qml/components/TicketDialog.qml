@@ -9,11 +9,12 @@ Dialog {
     property bool shareOnOpen: false
     property var guestData: ({})
     property var eventData: ({})
+    readonly property var templateNames: ["Светлый", "Тёмный", "Яркий билет"].concat(app.customTemplates)
     modal: true
     standardButtons: Dialog.NoButton
     anchors.centerIn: parent
     width: Math.min(405, parent.width - 20)
-    height: Math.min(690, parent.height - 24)
+    height: Math.min(780, parent.height - 24)
     padding: 14
 
     function showGuest(id, sendImmediately) {
@@ -38,7 +39,11 @@ Dialog {
         })
     }
 
-    onOpened: if (shareOnOpen) Qt.callLater(exportAndShare)
+    function selectTemplate(index) {
+        const updated = Object.assign({}, eventData)
+        updated.ticketTemplate = index
+        eventData = updated
+    }
 
     contentItem: ColumnLayout {
         spacing: 12
@@ -58,6 +63,13 @@ Dialog {
             Layout.preferredHeight: 540
             Layout.maximumWidth: 340
         }
+        AppButton {
+            id: changeTemplateButton
+            text: "Сменить шаблон"
+            primary: false
+            Layout.fillWidth: true
+            onClicked: templateMenu.popup(changeTemplateButton, 0, -templateMenu.contentHeight)
+        }
         RowLayout {
             Layout.fillWidth: true
             spacing: 10
@@ -66,6 +78,19 @@ Dialog {
                 text: "Отправить"
                 Layout.fillWidth: true
                 onClicked: root.exportAndShare()
+            }
+        }
+    }
+
+    Menu {
+        id: templateMenu
+        Repeater {
+            model: root.templateNames
+            delegate: MenuItem {
+                text: modelData
+                checkable: true
+                checked: root.eventData.ticketTemplate === index
+                onTriggered: root.selectTemplate(index)
             }
         }
     }

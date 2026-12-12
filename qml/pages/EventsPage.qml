@@ -79,23 +79,17 @@ Page {
                             elide: Text.ElideRight
                             Layout.fillWidth: true
                         }
-                        AppButton {
-                            text: "Изменить"
-                            primary: false
-                            implicitHeight: 38
-                            Layout.preferredWidth: 86
-                            padding: 7
-                            font.pixelSize: 12
+                        IconButton {
+                            implicitWidth: 38; implicitHeight: 38; padding: 8
+                            iconSource: "qrc:/qt/qml/MeetUP/assets/icons/edit.svg"
+                            ToolTip.text: "Редактировать"
                             onClicked: eventDialog.openFor(app.eventById(eventId))
                         }
-                        AppButton {
-                            text: "Удалить"
-                            primary: false
-                            danger: true
-                            implicitHeight: 38
-                            Layout.preferredWidth: 78
-                            padding: 7
-                            font.pixelSize: 12
+                        IconButton {
+                            implicitWidth: 38; implicitHeight: 38; padding: 8
+                            iconSource: "qrc:/qt/qml/MeetUP/assets/icons/delete.svg"
+                            backgroundColor: Theme.darkMode ? "#B91C1C" : "#FDECEC"
+                            ToolTip.text: "Удалить"
                             onClicked: { confirmDelete.eventId = eventId; confirmDelete.open() }
                         }
                     }

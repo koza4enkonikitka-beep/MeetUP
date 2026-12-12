@@ -138,7 +138,12 @@ QStringList AppController::customTemplates() const
     return names;
 }
 
-QString AppController::importTicketTemplate(const QString &sourcePath)
+int AppController::customTemplateLayout(const QString &name) const
+{
+    return QSettings().value(QStringLiteral("ticketTemplates/layout/") + name, 0).toInt() == 1 ? 1 : 0;
+}
+
+QString AppController::importTicketTemplate(const QString &sourcePath, int layout)
 {
     if (sourcePath.isEmpty())
         return {};
@@ -159,6 +164,7 @@ QString AppController::importTicketTemplate(const QString &sourcePath)
         emit notification(QStringLiteral("Не удалось скопировать файл шаблона."));
         return {};
     }
+    QSettings().setValue(QStringLiteral("ticketTemplates/layout/") + destName, layout == 1 ? 1 : 0);
     emit customTemplatesChanged();
     emit notification(QStringLiteral("Шаблон «%1» добавлен.").arg(destName));
     return destName;

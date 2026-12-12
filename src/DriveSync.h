@@ -6,6 +6,7 @@
 #include <QNetworkAccessManager>
 #include <QObject>
 #include <QSettings>
+#include <QTcpServer>
 #include <QTimer>
 
 #include <functional>
@@ -69,7 +70,8 @@ private:
     void setConflict(bool conflict);
     void setSignedIn(bool signedIn);
     void saveBaseline(const QString &localHash, const QString &remoteMd5);
-    static QString redirectUri();
+    void handleOAuthConnection();
+    QString redirectUri() const;
 
     Database *m_database;
     QNetworkAccessManager m_network;
@@ -81,5 +83,7 @@ private:
     QString m_clientId;
     QString m_pendingVerifier;
     QString m_pendingState;
+    QString m_redirectUri;
+    QTcpServer m_oauthServer;
     QTimer m_authTimer;
 };

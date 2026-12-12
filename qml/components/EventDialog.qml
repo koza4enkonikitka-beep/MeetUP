@@ -25,12 +25,138 @@ Dialog {
         open()
     }
 
+    Dialog {
+        id: templateHelp
+        modal: true
+        anchors.centerIn: parent
+        width: Math.min(430, parent.width - 32)
+        padding: 20
+        standardButtons: Dialog.NoButton
+        contentItem: ColumnLayout {
+            spacing: 13
+            Text {
+                text: "Импорт шаблона билета"
+                color: Theme.text
+                font.pixelSize: 23
+                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+            }
+            Text {
+                text: "Подойдёт изображение PNG, JPG, JPEG или WEBP любого размера и ориентации. Оно заполнит фон билета; выступающие за края части будут обрезаны."
+                color: Theme.textMuted
+                font.pixelSize: 13
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Text {
+                text: "Специальные метки не нужны. MeetUP автоматически размещает данные поверх фона в соответствии с выбранным макетом. Оставьте эти зоны свободными от важных элементов рисунка."
+                color: Theme.textMuted
+                font.pixelSize: 13
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            ComboBox {
+                id: layoutBox
+                Layout.fillWidth: true
+                model: ["Стандартный: QR по центру", "Информация слева, QR справа"]
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                Layout.preferredHeight: 155
+                radius: 12
+                color: "#FFFFFF"
+                border.color: Theme.border
+                border.width: 1
+                Column {
+                    visible: layoutBox.currentIndex === 0
+                    anchors.centerIn: parent
+                    width: parent.width - 28
+                    spacing: 7
+                    Rectangle {
+                        width: parent.width
+                        height: 34
+                        radius: 7
+                        color: "#EEF0F6"
+                        Text { anchors.centerIn: parent; text: "Название, место и дата"; color: "#17202A"; font.pixelSize: 12 }
+                    }
+                    Rectangle {
+                        width: 66
+                        height: 66
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        radius: 7
+                        color: "#EEF0F6"
+                        Text { anchors.centerIn: parent; text: "QR"; color: "#17202A"; font.pixelSize: 16; font.weight: Font.DemiBold }
+                    }
+                    Rectangle {
+                        width: parent.width
+                        height: 32
+                        radius: 7
+                        color: "#EEF0F6"
+                        Text { anchors.centerIn: parent; text: "ФИО гостя"; color: "#17202A"; font.pixelSize: 12 }
+                    }
+                }
+                Row {
+                    visible: layoutBox.currentIndex === 1
+                    anchors.centerIn: parent
+                    width: parent.width - 28
+                    height: 110
+                    spacing: 12
+                    Column {
+                        width: parent.width - 112
+                        height: parent.height
+                        spacing: 10
+                        Rectangle {
+                            width: parent.width
+                            height: 50
+                            radius: 7
+                            color: "#EEF0F6"
+                            Text { anchors.centerIn: parent; text: "Название, место и дата"; color: "#17202A"; font.pixelSize: 11 }
+                        }
+                        Rectangle {
+                            width: parent.width
+                            height: 50
+                            radius: 7
+                            color: "#EEF0F6"
+                            Text { anchors.centerIn: parent; text: "ФИО гостя"; color: "#17202A"; font.pixelSize: 12 }
+                        }
+                    }
+                    Rectangle {
+                        width: 100
+                        height: 100
+                        anchors.verticalCenter: parent.verticalCenter
+                        radius: 7
+                        color: "#EEF0F6"
+                        Text { anchors.centerIn: parent; text: "QR"; color: "#17202A"; font.pixelSize: 16; font.weight: Font.DemiBold }
+                    }
+                }
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                AppButton {
+                    text: "Отмена"
+                    primary: false
+                    Layout.fillWidth: true
+                    onClicked: templateHelp.close()
+                }
+                AppButton {
+                    text: "Импорт"
+                    Layout.fillWidth: true
+                    onClicked: {
+                        templateHelp.close()
+                        templatePicker.open()
+                    }
+                }
+            }
+        }
+    }
+
     FileDialog {
         id: templatePicker
         title: "Выберите изображение шаблона билета"
         nameFilters: ["Изображения (*.png *.jpg *.jpeg *.webp)"]
         onAccepted: {
-            const name = app.importTicketTemplate(selectedFile.toString().replace(/^file:\/\//, ""))
+            const name = app.importTicketTemplate(selectedFile.toString().replace(/^file:\/\//, ""), layoutBox.currentIndex)
             const pos = app.customTemplates.indexOf(name)
             if (pos >= 0)
                 templateBox.currentIndex = 3 + pos
@@ -83,7 +209,7 @@ Dialog {
                 primary: false
                 Layout.preferredWidth: 110
                 ToolTip.text: "Импорт своего шаблона (картинка)"
-                onClicked: templatePicker.open()
+                onClicked: templateHelp.open()
             }
         }
         Item {

@@ -50,8 +50,9 @@ public:
     Q_INVOKABLE void lock();
     Q_INVOKABLE bool resetDatabase();
     Q_INVOKABLE QString generatePassphrase();
-    Q_INVOKABLE QString importTicketTemplate(const QString &sourcePath);
+    Q_INVOKABLE QString importTicketTemplate(const QString &sourcePath, int layout = 0);
     Q_INVOKABLE QString customTemplatePath(const QString &name) const;
+    Q_INVOKABLE int customTemplateLayout(const QString &name) const;
     QStringList customTemplates() const;
     Q_INVOKABLE QString lastError() const;
     Q_INVOKABLE void selectEvent(const QString &eventId);

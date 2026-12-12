@@ -14,12 +14,13 @@ Button {
     rightPadding: 18
     font.pixelSize: 16
     font.weight: Font.Medium
+    ToolTip.visible: false
 
     contentItem: RowLayout {
         spacing: 10
         Image {
             visible: root.iconSource.length > 0
-            source: root.iconSource
+            source: Theme.darkMode ? root.iconSource.replace(/\.svg$/, "-white.svg") : root.iconSource
             sourceSize: Qt.size(22, 22)
             Layout.alignment: Qt.AlignVCenter
         }

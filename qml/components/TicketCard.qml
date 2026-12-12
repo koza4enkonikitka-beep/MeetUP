@@ -8,8 +8,10 @@ Rectangle {
     property var guestData: ({})
     readonly property int styleIndex: eventData.ticketTemplate !== undefined ? eventData.ticketTemplate : 0
     readonly property bool customStyle: styleIndex >= 3
+    readonly property string customName: customStyle ? (app.customTemplates[styleIndex - 3] || "") : ""
     readonly property string customSource: customStyle && eventData.customTemplate !== undefined
-        ? eventData.customTemplate : (customStyle ? app.customTemplatePath(app.customTemplates[styleIndex - 3] || "") : "")
+        ? eventData.customTemplate : app.customTemplatePath(customName)
+    readonly property bool splitLayout: customStyle && app.customTemplateLayout(customName) === 1
     // 0 — светлый, 1 — тёмный, 2 — яркий билет
     readonly property bool darkStyle: !customStyle && styleIndex === 1
     readonly property bool vividStyle: !customStyle && styleIndex === 2
@@ -86,10 +88,77 @@ Rectangle {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: 12
+        radius: root.cornerRadius
         color: root.accent
     }
 
+    RowLayout {
+        visible: root.splitLayout
+        anchors.fill: parent
+        anchors.margins: 22
+        spacing: 16
+        ColumnLayout {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignVCenter
+            spacing: 10
+            Text {
+                text: "MEETUP / EVENT PASS"
+                color: root.accent
+                font.pixelSize: 10
+                font.weight: Font.Bold
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Text {
+                text: root.eventData.name || "Мероприятие"
+                color: root.ink
+                font.pixelSize: 20
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+            }
+            Text {
+                text: (root.eventData.venue || "") + "\n" + (root.eventData.startAt || "")
+                color: "#667085"
+                font.pixelSize: 12
+                lineHeight: 1.25
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Text {
+                text: root.guestData.fullName || "ФИО гостя"
+                color: root.ink
+                font.pixelSize: 16
+                font.weight: Font.DemiBold
+                wrapMode: Text.Wrap
+                maximumLineCount: 3
+                elide: Text.ElideRight
+                Layout.fillWidth: true
+                Layout.topMargin: 12
+            }
+        }
+        Rectangle {
+            Layout.preferredWidth: 150
+            Layout.preferredHeight: 150
+            Layout.alignment: Qt.AlignVCenter
+            radius: 12
+            color: "#FFFFFF"
+            border.color: "#E5E7EB"
+            border.width: 1
+            QrCodeItem {
+                anchors.fill: parent
+                anchors.margins: 8
+                text: root.guestData.qr || ""
+                foreground: "#111827"
+                background: "#FFFFFF"
+            }
+        }
+    }
+
     ColumnLayout {
+        visible: !root.splitLayout
         anchors.fill: parent
         anchors.margins: 25
         anchors.leftMargin: root.vividStyle ? 25 : (root.darkStyle ? 25 : 34)
@@ -151,13 +220,6 @@ Rectangle {
             Layout.fillWidth: true
             Layout.topMargin: 2
         }
-        Text {
-            text: "Код мероприятия  " + (root.eventData.code || "")
-            color: root.vividStyle ? "#DDD6FE" : (root.darkStyle ? "#D4DCE8" : "#667085")
-            font.pixelSize: 11
-            horizontalAlignment: Text.AlignHCenter
-            Layout.fillWidth: true
-        }
         // Нижний блок яркого билета в стиле настоящего билета
         RowLayout {
             visible: root.vividStyle
@@ -170,11 +232,6 @@ Rectangle {
                 Text { text: root.guestData.fullName || "Гость"; color: "#FFFFFF"; font.pixelSize: 13; font.weight: Font.Medium; elide: Text.ElideRight; Layout.maximumWidth: 150 }
             }
             Rectangle { Layout.fillWidth: true }
-            ColumnLayout {
-                spacing: 2
-                Text { text: "CODE"; color: "#E9D5FF"; font.pixelSize: 10; font.weight: Font.Bold; font.letterSpacing: 1; horizontalAlignment: Text.AlignRight; Layout.fillWidth: true }
-                Text { text: root.eventData.code || ""; color: "#FFFFFF"; font.pixelSize: 13; font.weight: Font.Medium; horizontalAlignment: Text.AlignRight; Layout.fillWidth: true }
-            }
         }
     }
 }

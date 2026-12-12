@@ -169,7 +169,13 @@ qt_add_qml_module(appMeetUP
         assets/icons/back.svg
         assets/icons/people.svg
         assets/icons/close.svg
-        assets/icons/check.svg)
+        assets/icons/check.svg
+        assets/icons/cloud-white.svg
+        assets/icons/scanner-white.svg
+        assets/icons/back-white.svg
+        assets/icons/edit-white.svg
+        assets/icons/share-white.svg
+        assets/icons/delete-white.svg)
 
 target_include_directories(appMeetUP PRIVATE src ${SQLCIPHER_INCLUDE_DIR})
 target_link_libraries(appMeetUP PRIVATE
