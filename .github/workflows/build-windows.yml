@@ -11,6 +11,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Install Qt 6
         uses: jurplel/install-qt-action@v4
         with:
@@ -25,6 +28,8 @@ jobs:
         run: |
           cmake -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_C_COMPILER=cl `
+            -DCMAKE_CXX_COMPILER=cl `
             -DCMAKE_PREFIX_PATH="$env:Qt6_DIR" `
             -DMEETUP_ALLOW_PLAIN_SQLITE=ON
 
