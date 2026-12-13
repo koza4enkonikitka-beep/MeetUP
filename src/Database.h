@@ -57,6 +57,7 @@ private:
     bool execute(const QString &sql, const Bindings &bindings = {}) const;
     bool query(const QString &sql, const Bindings &bindings, const RowReader &reader) const;
     bool createSchema();
+    bool migrateTemplates();
     QByteArray signingSecret() const;
     bool validateDownload(const QString &path);
     bool openWithRawKey(const QString &path, const QByteArray &key, bool create, sqlite3 **handle,

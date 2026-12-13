@@ -174,7 +174,8 @@ bool Database::open(const QString &passphrase)
     if (!execute(QStringLiteral("PRAGMA foreign_keys = ON;"))
         || !execute(QStringLiteral("PRAGMA journal_mode = DELETE;"))
         || !execute(QStringLiteral("PRAGMA synchronous = NORMAL;"))
-        || !createSchema()) {
+        || !createSchema()
+        || !migrateTemplates()) {
         close();
         return false;
     }
@@ -296,6 +297,36 @@ bool Database::createSchema()
     )SQL";
     char *message = nullptr;
     if (sqlite3_exec(m_db, schema, nullptr, nullptr, &message) != SQLITE_OK) {
+        setError(message ? QString::fromUtf8(message) : QString::fromUtf8(sqlite3_errmsg(m_db)));
+        sqlite3_free(message);
+        return false;
+    }
+    return true;
+}
+
+bool Database::migrateTemplates()
+{
+    int version = 0;
+    if (!query(QStringLiteral("SELECT value FROM meta WHERE key='ticket_template_version';"), {},
+               [&version](sqlite3_stmt *statement) { version = sqlite3_column_int(statement, 0); }))
+        return false;
+    if (version >= 2)
+        return true;
+
+    static const char migration[] = R"SQL(
+        BEGIN IMMEDIATE;
+        UPDATE events
+        SET ticket_template = CASE
+            WHEN ticket_template <= 1 THEN 0
+            WHEN ticket_template = 2 THEN 1
+            ELSE ticket_template - 1
+        END
+        WHERE ticket_template >= 0;
+        INSERT OR REPLACE INTO meta(key, value) VALUES('ticket_template_version', '2');
+        COMMIT;
+    )SQL";
+    char *message = nullptr;
+    if (sqlite3_exec(m_db, migration, nullptr, nullptr, &message) != SQLITE_OK) {
         setError(message ? QString::fromUtf8(message) : QString::fromUtf8(sqlite3_errmsg(m_db)));
         sqlite3_free(message);
         return false;

@@ -8,6 +8,8 @@
     <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
     <application
         android:name="org.qtproject.qt.android.bindings.QtApplication"
+        android:icon="@drawable/app_icon"
+        android:roundIcon="@drawable/app_icon"
         android:label="MeetUP"
         android:hardwareAccelerated="true"
         android:usesCleartextTraffic="false"

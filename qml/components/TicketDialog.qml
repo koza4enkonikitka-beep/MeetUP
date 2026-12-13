@@ -9,7 +9,7 @@ Dialog {
     property bool shareOnOpen: false
     property var guestData: ({})
     property var eventData: ({})
-    readonly property var templateNames: ["Светлый", "Тёмный", "Яркий билет"].concat(app.customTemplates)
+    readonly property var templateNames: ["Тёмный", "Яркий билет"].concat(app.customTemplates, ["QR справа"])
     modal: true
     standardButtons: Dialog.NoButton
     anchors.centerIn: parent
@@ -41,7 +41,7 @@ Dialog {
 
     function selectTemplate(index) {
         const updated = Object.assign({}, eventData)
-        updated.ticketTemplate = index
+        updated.ticketTemplate = index === root.templateNames.length - 1 ? -1 : index
         eventData = updated
     }
 

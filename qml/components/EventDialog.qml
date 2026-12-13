@@ -20,7 +20,8 @@ Dialog {
         venueField.text = data && data.venue ? data.venue : ""
         dateField.text = data && data.date ? data.date : Qt.formatDateTime(new Date(), "dd.MM.yyyy")
         timeField.text = data && data.time ? data.time : "12:00"
-        templateBox.currentIndex = data && data.ticketTemplate !== undefined ? data.ticketTemplate : 0
+        const template = data && data.ticketTemplate !== undefined ? data.ticketTemplate : 0
+        templateBox.currentIndex = template === -1 ? templateBox.count - 1 : template
         errorText.text = ""
         open()
     }
@@ -159,7 +160,7 @@ Dialog {
             const name = app.importTicketTemplate(selectedFile.toString().replace(/^file:\/\//, ""), layoutBox.currentIndex)
             const pos = app.customTemplates.indexOf(name)
             if (pos >= 0)
-                templateBox.currentIndex = 3 + pos
+                templateBox.currentIndex = 2 + pos
         }
     }
 
@@ -202,7 +203,7 @@ Dialog {
             ComboBox {
                 id: templateBox
                 Layout.fillWidth: true
-                model: ["Светлый", "Тёмный", "Яркий билет"].concat(app.customTemplates)
+                model: ["Тёмный", "Яркий билет"].concat(app.customTemplates, ["QR справа"])
             }
             AppButton {
                 text: "Импорт"
@@ -264,7 +265,8 @@ Dialog {
                         errorText.text = "Проверьте дату и время: ДД.ММ.ГГГГ и ЧЧ:ММ."
                         return
                     }
-                    if (app.saveEvent(root.eventId, nameField.text, venueField.text, iso, templateBox.currentIndex))
+                    const template = templateBox.currentIndex === templateBox.count - 1 ? -1 : templateBox.currentIndex
+                    if (app.saveEvent(root.eventId, nameField.text, venueField.text, iso, template))
                         root.close()
                     else
                         errorText.text = app.lastError()

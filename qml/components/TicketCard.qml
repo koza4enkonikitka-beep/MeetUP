@@ -7,14 +7,15 @@ Rectangle {
     property var eventData: ({})
     property var guestData: ({})
     readonly property int styleIndex: eventData.ticketTemplate !== undefined ? eventData.ticketTemplate : 0
-    readonly property bool customStyle: styleIndex >= 3
-    readonly property string customName: customStyle ? (app.customTemplates[styleIndex - 3] || "") : ""
+    readonly property bool rightQrStyle: styleIndex === -1
+    readonly property bool customStyle: styleIndex >= 2
+    readonly property string customName: customStyle ? (app.customTemplates[styleIndex - 2] || "") : ""
     readonly property string customSource: customStyle && eventData.customTemplate !== undefined
         ? eventData.customTemplate : app.customTemplatePath(customName)
-    readonly property bool splitLayout: customStyle && app.customTemplateLayout(customName) === 1
-    // 0 — светлый, 1 — тёмный, 2 — яркий билет
-    readonly property bool darkStyle: !customStyle && styleIndex === 1
-    readonly property bool vividStyle: !customStyle && styleIndex === 2
+    readonly property bool splitLayout: rightQrStyle || (customStyle && app.customTemplateLayout(customName) === 1)
+    // 0 — тёмный, 1 — яркий, -1 — QR справа, 2+ — пользовательские шаблоны
+    readonly property bool darkStyle: !customStyle && !rightQrStyle && styleIndex === 0
+    readonly property bool vividStyle: !customStyle && !rightQrStyle && styleIndex === 1
     readonly property color cardColor: customStyle ? "#FFFFFF" : (darkStyle ? "#12233F" : "#FFFFFF")
     readonly property color ink: darkStyle ? "#FFFFFF" : "#111827"
     readonly property color accent: darkStyle ? "#D8B45A" : "#4F46E5"
