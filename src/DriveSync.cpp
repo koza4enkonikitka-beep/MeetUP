@@ -63,6 +63,13 @@ DriveSync::DriveSync(Database *database, QObject *parent)
 {
     m_clientId = m_settings.value(QStringLiteral("google/clientId")).toString();
     m_clientSecret = m_settings.value(QStringLiteral("google/clientSecret")).toString();
+#if defined(MEETUP_OAUTH_CLIENT_ID) && defined(MEETUP_OAUTH_CLIENT_SECRET)
+    m_embeddedCredentials = true;
+    if (m_clientId.isEmpty())
+        m_clientId = QStringLiteral(MEETUP_OAUTH_CLIENT_ID);
+    if (m_clientSecret.isEmpty())
+        m_clientSecret = QStringLiteral(MEETUP_OAUTH_CLIENT_SECRET);
+#endif
     m_signedIn = !m_settings.value(QStringLiteral("google/refreshToken")).toString().isEmpty();
     m_authTimer.setSingleShot(true);
     m_authTimer.setInterval(600000);

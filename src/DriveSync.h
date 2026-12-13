@@ -23,6 +23,7 @@ class DriveSync : public QObject
     Q_PROPERTY(QString clientId READ clientId WRITE setClientId NOTIFY clientIdChanged)
     Q_PROPERTY(QString clientSecret READ clientSecret WRITE setClientSecret NOTIFY clientSecretChanged)
     Q_PROPERTY(QString redirectUri READ redirectUri NOTIFY redirectUriChanged)
+    Q_PROPERTY(bool embeddedCredentials READ embeddedCredentials CONSTANT)
 public:
     explicit DriveSync(Database *database, QObject *parent = nullptr);
 
@@ -34,6 +35,7 @@ public:
     void setClientId(const QString &clientId);
     QString clientSecret() const { return m_clientSecret; }
     void setClientSecret(const QString &clientSecret);
+    bool embeddedCredentials() const { return m_embeddedCredentials; }
 
     Q_INVOKABLE void signIn();
     Q_INVOKABLE void signOut();
@@ -90,6 +92,7 @@ private:
     QString m_status;
     QString m_clientId;
     QString m_clientSecret;
+    bool m_embeddedCredentials = false;
     QString m_pendingVerifier;
     QString m_pendingState;
     QString m_redirectUri;

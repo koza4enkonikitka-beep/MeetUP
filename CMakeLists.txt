@@ -10,6 +10,8 @@ set(CMAKE_AUTORCC ON)
 option(MEETUP_BUILD_TESTS "Build MeetUP domain tests" OFF)
 set(SQLCIPHER_ROOT "" CACHE PATH "SQLCipher installation prefix")
 set(SQLCIPHER_EXTRA_LIBRARIES "" CACHE STRING "Additional SQLCipher link libraries")
+set(MEETUP_OAUTH_CLIENT_ID "" CACHE STRING "Optional embedded OAuth Client ID")
+set(MEETUP_OAUTH_CLIENT_SECRET "" CACHE STRING "Optional embedded OAuth Client Secret")
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 QuickDialogs2 Network Multimedia)
 qt_standard_project_setup(REQUIRES 6.5)
@@ -178,6 +180,11 @@ qt_add_qml_module(appMeetUP
         assets/icons/delete-white.svg)
 
 target_include_directories(appMeetUP PRIVATE src ${SQLCIPHER_INCLUDE_DIR})
+if(MEETUP_OAUTH_CLIENT_ID AND MEETUP_OAUTH_CLIENT_SECRET)
+    target_compile_definitions(appMeetUP PRIVATE
+        MEETUP_OAUTH_CLIENT_ID="${MEETUP_OAUTH_CLIENT_ID}"
+        MEETUP_OAUTH_CLIENT_SECRET="${MEETUP_OAUTH_CLIENT_SECRET}")
+endif()
 target_link_libraries(appMeetUP PRIVATE
     Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Network Qt6::Multimedia
     qrcodegen argon2 ZXing::ZXing

@@ -28,6 +28,7 @@ Dialog {
         }
         TextField {
             id: clientIdField
+            visible: !app.drive.embeddedCredentials
             Layout.fillWidth: true
             placeholderText: "OAuth Client ID (Desktop app)"
             text: app.drive.clientId
@@ -36,6 +37,7 @@ Dialog {
         }
         TextField {
             id: clientSecretField
+            visible: !app.drive.embeddedCredentials
             Layout.fillWidth: true
             placeholderText: "OAuth Client Secret"
             text: app.drive.clientSecret
@@ -44,6 +46,7 @@ Dialog {
             onEditingFinished: app.drive.clientSecret = text
         }
         TextField {
+            visible: !app.drive.embeddedCredentials
             Layout.fillWidth: true
             placeholderText: "Redirect URI создаётся автоматически"
             text: app.drive.redirectUri

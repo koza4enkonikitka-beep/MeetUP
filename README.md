@@ -70,6 +70,14 @@ cmake --build build-android
 3. Создайте OAuth Client ID типа **Desktop app** для native OAuth-потока с PKCE.
 4. В MeetUP откройте «Google Drive», вставьте Client ID и Client Secret и войдите. Секрет хранится только в локальных настройках приложения и не встраивается в исходный код.
 
+Для релизной сборки без полей ввода можно передать значения через CMake (они не записываются в исходники):
+
+```text
+-DMEETUP_OAUTH_CLIENT_ID=<client-id> -DMEETUP_OAUTH_CLIENT_SECRET=<client-secret>
+```
+
+Тогда пользователю нужно только нажать «Войти через Google» и выбрать аккаунт.
+
 Используется scope `drive.file`: приложение видит только созданные им файлы. Для возврата после авторизации `DriveSync` запускает локальный сервер и использует redirect URI `http://127.0.0.1:<свободный порт>/oauth2redirect`.
 
 ## Первый запуск и новое устройство
