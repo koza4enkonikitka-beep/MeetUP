@@ -235,7 +235,7 @@ Dialog {
                     venue: venueField.text,
                     startAt: dateField.text + "  " + timeField.text,
                     code: "ABCD-1234",
-                    ticketTemplate: templateBox.currentIndex
+                    ticketTemplate: templateBox.currentIndex === templateBox.count - 1 ? -1 : templateBox.currentIndex
                 })
                 guestData: ({ fullName: "ФИО гостя", qr: "" })
             }
