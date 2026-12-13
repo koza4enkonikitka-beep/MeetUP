@@ -20,8 +20,8 @@ Rectangle {
     readonly property color ink: darkStyle ? "#FFFFFF" : "#111827"
     readonly property color accent: darkStyle ? "#D8B45A" : "#4F46E5"
     readonly property int cornerRadius: customStyle ? 0 : (vividStyle ? 18 : 24)
-    width: 340
-    height: 540
+    width: splitLayout ? 540 : 340
+    height: splitLayout ? 280 : 540
     radius: cornerRadius
     color: cardColor
     border.color: styleIndex === 0 ? "#E2E5EC" : "transparent"

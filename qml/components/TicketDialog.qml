@@ -54,14 +54,17 @@ Dialog {
             font.weight: Font.DemiBold
             Layout.leftMargin: 5
         }
-        TicketCard {
-            id: ticket
-            eventData: root.eventData
-            guestData: root.guestData
-            Layout.alignment: Qt.AlignHCenter
+        Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: 540
-            Layout.maximumWidth: 340
+            Layout.preferredHeight: ticket.height * ticket.scale
+            TicketCard {
+                id: ticket
+                eventData: root.eventData
+                guestData: root.guestData
+                anchors.horizontalCenter: parent.horizontalCenter
+                scale: Math.min(1, parent.width / width)
+                transformOrigin: Item.Top
+            }
         }
         AppButton {
             id: changeTemplateButton

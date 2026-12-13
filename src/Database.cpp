@@ -381,7 +381,7 @@ bool Database::saveEvent(Event *event)
             unique = collisions == 0;
         }
     }
-    event->ticketTemplate = qBound(0, event->ticketTemplate, 999);
+    event->ticketTemplate = qBound(-1, event->ticketTemplate, 999);
     const QString timestamp = nowUtc();
     const bool ok = creating
         ? execute(QStringLiteral("INSERT INTO events(id, code, name, venue, start_at, ticket_template, created_at, updated_at) VALUES(?,?,?,?,?,?,?,?);"),
