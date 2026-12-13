@@ -538,8 +538,12 @@ void DriveSync::uploadLocal(const QString &folderId, const QString &remoteId)
         QNetworkReply *reply = multiPart ? m_network.post(request, multiPart) : m_network.put(request, bytes);
         if (multiPart)
             multiPart->setParent(reply);
-        connect(reply, &QNetworkReply::finished, this, [this, reply, bytes]() {
+        connect(reply, &QNetworkReply::finished, this, [this, reply, folderId, remoteId, bytes]() {
             reply->deleteLater();
+            if (reply->error() == QNetworkReply::ContentNotFoundError && !remoteId.isEmpty()) {
+                uploadLocal(folderId, {});
+                return;
+            }
             setBusy(false);
             if (reply->error() != QNetworkReply::NoError) {
                 setStatus(networkError(reply));

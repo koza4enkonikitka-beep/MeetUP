@@ -78,7 +78,7 @@ Page {
             Layout.fillWidth: true
             onClicked: {
                 if (app.hasLocalDatabase) {
-                    if (!app.unlock(passwordField.text))
+                    if (!app.unlock(passwordField.text, true))
                         errorText.text = app.lastError()
                     else
                         passwordField.text = ""
