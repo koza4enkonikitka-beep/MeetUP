@@ -8,6 +8,10 @@ import org.qtproject.qt.android.bindings.QtActivity;
 public class MeetUpActivity extends QtActivity {
     private static native void nativeOAuthCallback(String url);
 
+    public static void dispatchOAuthCallback(String url) {
+        nativeOAuthCallback(url);
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

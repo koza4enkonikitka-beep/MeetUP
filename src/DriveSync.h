@@ -21,6 +21,8 @@ class DriveSync : public QObject
     Q_PROPERTY(bool conflict READ conflict NOTIFY conflictChanged)
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     Q_PROPERTY(QString clientId READ clientId WRITE setClientId NOTIFY clientIdChanged)
+    Q_PROPERTY(QString clientSecret READ clientSecret WRITE setClientSecret NOTIFY clientSecretChanged)
+    Q_PROPERTY(QString redirectUri READ redirectUri NOTIFY redirectUriChanged)
 public:
     explicit DriveSync(Database *database, QObject *parent = nullptr);
 
@@ -30,6 +32,8 @@ public:
     QString status() const { return m_status; }
     QString clientId() const { return m_clientId; }
     void setClientId(const QString &clientId);
+    QString clientSecret() const { return m_clientSecret; }
+    void setClientSecret(const QString &clientSecret);
 
     Q_INVOKABLE void signIn();
     Q_INVOKABLE void signOut();
@@ -46,6 +50,8 @@ signals:
     void conflictChanged();
     void statusChanged();
     void clientIdChanged();
+    void clientSecretChanged();
+    void redirectUriChanged();
     void databaseChanged();
     void freshDatabaseDownloaded();
 
@@ -72,6 +78,8 @@ private:
     void saveBaseline(const QString &localHash, const QString &remoteMd5);
     void handleOAuthConnection();
     QString redirectUri() const;
+    int startOAuthListener();
+    void stopOAuthListener();
 
     Database *m_database;
     QNetworkAccessManager m_network;
@@ -81,6 +89,7 @@ private:
     bool m_conflict = false;
     QString m_status;
     QString m_clientId;
+    QString m_clientSecret;
     QString m_pendingVerifier;
     QString m_pendingState;
     QString m_redirectUri;

@@ -34,12 +34,31 @@ Dialog {
             selectByMouse: true
             onEditingFinished: app.drive.clientId = text
         }
+        TextField {
+            id: clientSecretField
+            Layout.fillWidth: true
+            placeholderText: "OAuth Client Secret"
+            text: app.drive.clientSecret
+            echoMode: TextInput.Password
+            selectByMouse: true
+            onEditingFinished: app.drive.clientSecret = text
+        }
+        TextField {
+            Layout.fillWidth: true
+            placeholderText: "Redirect URI создаётся автоматически"
+            text: app.drive.redirectUri
+            readOnly: true
+        }
         AppButton {
             visible: !app.drive.signedIn
             text: app.drive.busy ? "Ожидание входа…" : "Войти через Google"
             enabled: !app.drive.busy
             Layout.fillWidth: true
-            onClicked: { app.drive.clientId = clientIdField.text; app.drive.signIn() }
+            onClicked: {
+                app.drive.clientId = clientIdField.text
+                app.drive.clientSecret = clientSecretField.text
+                app.drive.signIn()
+            }
         }
         AppButton {
             visible: !app.hasLocalDatabase && app.drive.signedIn
