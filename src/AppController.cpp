@@ -85,6 +85,7 @@ bool AppController::resetDatabase()
     m_database.close();
     QSettings settings;
     settings.remove(QStringLiteral("security/savedPassphrase"));
+    m_drive.resetBaseline();
     const bool removed = QFile::remove(m_database.filePath());
     emit unlockedChanged();
     emit hasLocalDatabaseChanged();

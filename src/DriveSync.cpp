@@ -638,6 +638,14 @@ void DriveSync::saveBaseline(const QString &localHash, const QString &remoteMd5)
     m_settings.setValue(QStringLiteral("sync/remoteMd5"), remoteMd5);
 }
 
+void DriveSync::resetBaseline()
+{
+    m_settings.remove(QStringLiteral("sync/localHash"));
+    m_settings.remove(QStringLiteral("sync/remoteMd5"));
+    setConflict(false);
+    setStatus(QString());
+}
+
 void DriveSync::signOut()
 {
     m_authTimer.stop();

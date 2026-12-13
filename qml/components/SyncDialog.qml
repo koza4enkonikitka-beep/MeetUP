@@ -13,11 +13,29 @@ Dialog {
 
     contentItem: ColumnLayout {
         spacing: 14
-        Text {
-            text: "Google Drive"
-            color: Theme.text
-            font.pixelSize: 23
-            font.weight: Font.DemiBold
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: 10
+            Text {
+                text: "Google Drive"
+                color: Theme.text
+                font.pixelSize: 23
+                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+            }
+            AppButton {
+                visible: app.hasLocalDatabase && app.unlocked
+                enabled: !app.drive.busy
+                text: "Сбросить БД"
+                primary: false
+                danger: true
+                implicitHeight: 42
+                padding: 10
+                leftPadding: 10
+                rightPadding: 10
+                font.pixelSize: 12
+                onClicked: resetConfirm.open()
+            }
         }
         Text {
             text: "Drive хранит только зашифрованную базу. Парольная фраза и расшифрованные данные в облако не отправляются."
@@ -120,5 +138,60 @@ Dialog {
         }
         BusyIndicator { visible: app.drive.busy; running: visible; Layout.alignment: Qt.AlignHCenter }
         AppButton { text: "Закрыть"; primary: false; Layout.fillWidth: true; onClicked: root.close() }
+    }
+
+    Dialog {
+        id: resetConfirm
+        modal: true
+        anchors.centerIn: parent
+        standardButtons: Dialog.NoButton
+        width: Math.min(390, root.width - 32)
+        onOpened: resetErrorText.text = ""
+        contentItem: ColumnLayout {
+            spacing: 16
+            Text {
+                text: "Сбросить локальную базу?"
+                color: Theme.text
+                font.pixelSize: 21
+                font.weight: Font.DemiBold
+                Layout.fillWidth: true
+            }
+            Text {
+                text: "Все мероприятия, гости и статистика на этом устройстве будут удалены вместе с запомненной парольной фразой. Копия на Google Drive останется. После сброса откроется окно создания базы с новой фразой."
+                color: Theme.textMuted
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            Text {
+                id: resetErrorText
+                visible: text.length > 0
+                color: Theme.danger
+                wrapMode: Text.Wrap
+                Layout.fillWidth: true
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 10
+                AppButton {
+                    text: "Отмена"
+                    primary: false
+                    Layout.fillWidth: true
+                    onClicked: resetConfirm.close()
+                }
+                AppButton {
+                    text: "Удалить всё"
+                    danger: true
+                    Layout.fillWidth: true
+                    onClicked: {
+                        if (app.resetDatabase()) {
+                            resetConfirm.close()
+                            root.close()
+                        } else {
+                            resetErrorText.text = app.lastError().length ? app.lastError() : "Не удалось удалить локальную базу."
+                        }
+                    }
+                }
+            }
+        }
     }
 }

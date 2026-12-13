@@ -45,6 +45,7 @@ public:
     Q_INVOKABLE void downloadFresh();
 
     void handleOAuthCallback(const QUrl &url);
+    void resetBaseline();
 
 signals:
     void signedInChanged();
