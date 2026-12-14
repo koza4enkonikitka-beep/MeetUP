@@ -221,18 +221,5 @@ Rectangle {
             Layout.fillWidth: true
             Layout.topMargin: 2
         }
-        // Нижний блок яркого билета в стиле настоящего билета
-        RowLayout {
-            visible: root.vividStyle
-            Layout.fillWidth: true
-            Layout.topMargin: 2
-            spacing: 14
-            ColumnLayout {
-                spacing: 2
-                Text { text: "NAME"; color: "#E9D5FF"; font.pixelSize: 10; font.weight: Font.Bold; font.letterSpacing: 1 }
-                Text { text: root.guestData.fullName || "Гость"; color: "#FFFFFF"; font.pixelSize: 13; font.weight: Font.Medium; elide: Text.ElideRight; Layout.maximumWidth: 150 }
-            }
-            Rectangle { Layout.fillWidth: true }
-        }
     }
 }
