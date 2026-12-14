@@ -6,6 +6,7 @@ Button {
     id: root
     property string iconSource: ""
     property color backgroundColor: Theme.surfaceMuted
+    property bool forceWhiteIcon: false
     property int iconOffsetX: -5
     implicitWidth: 54
     implicitHeight: 54
@@ -21,7 +22,7 @@ Button {
             anchors.horizontalCenterOffset: root.iconOffsetX
             width: 24
             height: 24
-            source: Theme.darkMode ? root.iconSource.replace(/\.svg$/, "-white.svg") : root.iconSource
+            source: Theme.darkMode || root.forceWhiteIcon ? root.iconSource.replace(/\.svg$/, "-white.svg") : root.iconSource
             sourceSize: Qt.size(24, 24)
             fillMode: Image.PreserveAspectFit
         }

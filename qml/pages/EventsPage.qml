@@ -88,7 +88,8 @@ Page {
                         IconButton {
                             implicitWidth: 38; implicitHeight: 38; padding: 8
                             iconSource: "qrc:/qt/qml/MeetUP/assets/icons/delete.svg"
-                            backgroundColor: Theme.darkMode ? "#B91C1C" : "#FDECEC"
+                            backgroundColor: Theme.dangerSurface
+                            forceWhiteIcon: true
                             ToolTip.text: "Удалить"
                             onClicked: { confirmDelete.eventId = eventId; confirmDelete.open() }
                         }

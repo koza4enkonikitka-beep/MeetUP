@@ -98,7 +98,8 @@ SwipeDelegate {
             height: root.height
             iconSource: "qrc:/qt/qml/MeetUP/assets/icons/delete.svg"
             iconOffsetX: -5
-            backgroundColor: Theme.darkMode ? "#B91C1C" : "#FDECEC"
+            backgroundColor: Theme.dangerSurface
+            forceWhiteIcon: true
             ToolTip.text: "Удалить"
             onPressed: { root.swipe.close(); root.deleteRequested(guestId) }
         }

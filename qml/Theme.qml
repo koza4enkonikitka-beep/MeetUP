@@ -16,6 +16,7 @@ QtObject {
     readonly property color success: darkMode ? "#4ADE80" : "#16A34A"
     readonly property color warning: darkMode ? "#FB923C" : "#EA580C"
     readonly property color danger: darkMode ? "#F87171" : "#DC2626"
+    readonly property color dangerSurface: darkMode ? "#B91C1C" : "#DC2626"
     readonly property color border: darkMode ? "#353A47" : "#E2E5EC"
     readonly property int radius: 16
     readonly property int spacing: 16
