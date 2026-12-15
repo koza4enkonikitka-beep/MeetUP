@@ -153,6 +153,15 @@ Dialog {
     }
 
     FileDialog {
+        id: templateSaver
+        title: "Сохранить шаблон билета"
+        fileMode: FileDialog.SaveFile
+        defaultSuffix: "png"
+        nameFilters: ["PNG изображение (*.png)"]
+        onAccepted: app.exportTicketTemplate(selectedFile.toString(), layoutBox.currentIndex)
+    }
+
+    FileDialog {
         id: templatePicker
         title: "Выберите изображение шаблона билета"
         nameFilters: ["Изображения (*.png *.jpg *.jpeg *.webp)"]
@@ -205,12 +214,26 @@ Dialog {
                 Layout.fillWidth: true
                 model: ["Тёмный", "Яркий билет"].concat(app.customTemplates, ["QR справа"])
             }
-            AppButton {
-                text: "Импорт"
-                primary: false
-                Layout.preferredWidth: 110
-                ToolTip.text: "Импорт своего шаблона (картинка)"
-                onClicked: templateHelp.open()
+            ColumnLayout {
+                spacing: 6
+                Layout.preferredWidth: 145
+                AppButton {
+                    text: "Скачать шаблон"
+                    primary: false
+                    implicitHeight: 38
+                    font.pixelSize: 12
+                    Layout.fillWidth: true
+                    onClicked: templateSaver.open()
+                }
+                AppButton {
+                    text: "Импорт"
+                    primary: false
+                    implicitHeight: 38
+                    font.pixelSize: 12
+                    Layout.fillWidth: true
+                    ToolTip.text: "Импорт своего шаблона (картинка)"
+                    onClicked: templateHelp.open()
+                }
             }
         }
         Item {

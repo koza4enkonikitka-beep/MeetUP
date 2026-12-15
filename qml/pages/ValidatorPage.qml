@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import QtMultimedia
+import QtCore
 import MeetUP
 import "../components"
 
@@ -10,12 +11,36 @@ Page {
     property bool exitMode: false
     property bool resultVisible: false
     property var scanResult: ({})
+    readonly property bool activePage: app.validatorMode || root.StackView.status === StackView.Active
+    readonly property bool hasEvent: app.validatorMode ? (app.publicEvent && app.publicEvent.code && app.publicEvent.code.length > 0) : (eventBox.count > 0)
     background: Rectangle { color: Theme.background }
+
+    MediaDevices { id: mediaDevices }
+    Settings {
+        id: cameraSettings
+        category: "Validator"
+        property string lastCameraId: ""
+    }
+
+    function switchCamera() {
+        const list = mediaDevices.videoInputs
+        if (list.length < 2) return
+        let idx = 0
+        for (let i = 0; i < list.length; ++i) {
+            if (list[i].id.toString() === camera.cameraDevice.id.toString()) {
+                idx = i
+                break
+            }
+        }
+        const next = list[(idx + 1) % list.length]
+        camera.cameraDevice = next
+        cameraSettings.lastCameraId = next.id.toString()
+    }
 
     function continueScanning() {
         resultVisible = false
         scanResult = ({})
-        if (root.StackView.status === StackView.Active)
+        if (root.activePage)
             app.scanner.enabled = true
     }
 
@@ -23,11 +48,21 @@ Page {
         app.scanner.videoSink = videoOutput.videoSink
         app.scanner.enabled = true
         if (!app.cameraPermissionGranted) app.requestCameraPermission()
-        if (eventBox.currentValue) app.selectEvent(eventBox.currentValue)
+        if (!app.validatorMode && eventBox.currentValue) app.selectEvent(eventBox.currentValue)
     }
     Component.onDestruction: app.scanner.enabled = false
     StackView.onDeactivating: app.scanner.enabled = false
     StackView.onActivated: if (!resultVisible) app.scanner.enabled = true
+
+    Connections {
+        target: app.sheets
+        function onRemoteValidationFinished(result) {
+            if (!app.validatorMode || !root.activePage) return
+            root.scanResult = result
+            root.resultVisible = true
+            app.scanner.enabled = false
+        }
+    }
 
     ColumnLayout {
         anchors.fill: parent
@@ -40,21 +75,64 @@ Page {
             IconButton {
                 iconSource: "qrc:/qt/qml/MeetUP/assets/icons/back.svg"
                 ToolTip.text: "Назад"
-                onClicked: app.stackView.pop()
+                onClicked: app.validatorMode ? app.exitValidatorMode() : app.stackView.pop()
             }
             Text { text: "Валидатор"; color: Theme.text; font.pixelSize: 24; font.weight: Font.Bold; Layout.fillWidth: true }
+            AppButton {
+                visible: mediaDevices.videoInputs.length > 1
+                text: "Камера"
+                primary: false
+                implicitHeight: 42
+                padding: 12
+                font.pixelSize: 13
+                onClicked: root.switchCamera()
+            }
         }
         ComboBox {
             id: eventBox
+            visible: !app.validatorMode
             Layout.fillWidth: true
             Layout.leftMargin: 16
             Layout.rightMargin: 16
             model: app.eventModel
             textRole: "name"
             valueRole: "eventId"
-            onCurrentValueChanged: if (currentValue) app.selectEvent(currentValue)
+            onCurrentValueChanged: if (!app.validatorMode && currentValue) app.selectEvent(currentValue)
+        }
+        Rectangle {
+            visible: app.validatorMode
+            Layout.fillWidth: true
+            Layout.leftMargin: 16
+            Layout.rightMargin: 16
+            radius: 14
+            color: Theme.surface
+            border.color: Theme.border
+            border.width: 1
+            implicitHeight: pubCol.implicitHeight + 22
+            ColumnLayout {
+                id: pubCol
+                anchors.fill: parent
+                anchors.margins: 11
+                spacing: 4
+                Text {
+                    text: app.publicEvent.name || "Мероприятие"
+                    color: Theme.text
+                    font.pixelSize: 18
+                    font.weight: Font.DemiBold
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Text {
+                    text: (app.publicEvent.venue || "") + "  ·  " + (app.publicEvent.startAt || "")
+                    color: Theme.textMuted
+                    font.pixelSize: 13
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+            }
         }
         RowLayout {
+            visible: !app.validatorMode
             Layout.fillWidth: true
             Layout.leftMargin: 16
             Layout.rightMargin: 16
@@ -99,7 +177,15 @@ Page {
             }
             Camera {
                 id: camera
-                active: app.cameraPermissionGranted && root.StackView.status === StackView.Active && !root.resultVisible
+                active: app.cameraPermissionGranted && root.activePage && !root.resultVisible
+                cameraDevice: {
+                    const list = mediaDevices.videoInputs
+                    for (let i = 0; i < list.length; ++i) {
+                        if (list[i].id.toString() === cameraSettings.lastCameraId)
+                            return list[i]
+                    }
+                    return mediaDevices.defaultVideoInput
+                }
             }
             CaptureSession {
                 id: captureSession
@@ -118,18 +204,18 @@ Page {
             }
             ColumnLayout {
                 anchors.centerIn: parent
-                visible: !app.cameraPermissionGranted || eventBox.count === 0
+                visible: !app.cameraPermissionGranted || !root.hasEvent
                 width: parent.width - 40
                 spacing: 12
                 Text {
-                    text: eventBox.count === 0 ? "Сначала создайте мероприятие" : "Для сканирования нужен доступ к камере"
+                    text: !root.hasEvent ? "Сначала создайте мероприятие" : "Для сканирования нужен доступ к камере"
                     color: "#FFFFFF"
                     horizontalAlignment: Text.AlignHCenter
                     wrapMode: Text.Wrap
                     Layout.fillWidth: true
                 }
                 AppButton {
-                    visible: eventBox.count > 0
+                    visible: root.hasEvent
                     text: "Разрешить камеру"
                     onClicked: app.requestCameraPermission()
                 }
@@ -139,7 +225,7 @@ Page {
                 anchors.right: parent.right
                 anchors.bottom: parent.bottom
                 anchors.margins: 18
-                visible: app.cameraPermissionGranted && eventBox.count > 0
+                visible: app.cameraPermissionGranted && root.hasEvent
                 text: root.exitMode ? "Наведите камеру на QR — режим выхода" : "Наведите камеру на QR — режим входа"
                 color: "#FFFFFF"
                 horizontalAlignment: Text.AlignHCenter
@@ -151,7 +237,12 @@ Page {
     Connections {
         target: app.scanner
         function onCodeScanned(payload) {
-            if (root.resultVisible || root.StackView.status !== StackView.Active) return
+            if (root.resultVisible || !root.activePage) return
+            if (app.validatorMode) {
+                app.scanner.enabled = false
+                app.sheets.validateRemoteQr(app.publicEvent.code, payload, root.exitMode)
+                return
+            }
             const result = app.validatePayload(payload, root.exitMode)
             if (result.kind === "ignore") return
             root.scanResult = result
@@ -199,7 +290,7 @@ Page {
                 Layout.fillWidth: true
             }
             Text {
-                visible: text.length > 0
+                visible: !app.validatorMode && text.length > 0
                 text: root.scanResult.guestName || ""
                 color: "#FFFFFF"
                 font.pixelSize: 22

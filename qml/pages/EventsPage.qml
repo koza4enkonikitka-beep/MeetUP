@@ -33,7 +33,7 @@ Page {
             }
             IconButton {
                 iconSource: "qrc:/qt/qml/MeetUP/assets/icons/cloud.svg"
-                ToolTip.text: "Google Drive"
+                ToolTip.text: "Google Таблицы"
                 onClicked: syncDialog.open()
             }
             IconButton {

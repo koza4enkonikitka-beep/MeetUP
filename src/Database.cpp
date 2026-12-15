@@ -371,15 +371,9 @@ bool Database::saveEvent(Event *event)
     const bool creating = event->id.isEmpty();
     if (creating) {
         event->id = newId();
-        bool unique = false;
-        while (!unique) {
-            event->code = Crypto::randomCode();
-            int collisions = 0;
-            if (!query(QStringLiteral("SELECT count(*) FROM events WHERE code=?;"), {event->code},
-                       [&collisions](sqlite3_stmt *statement) { collisions = sqlite3_column_int(statement, 0); }))
-                return false;
-            unique = collisions == 0;
-        }
+        event->code = newId();
+        while (event->code == event->id)
+            event->code = newId();
     }
     event->ticketTemplate = qBound(-1, event->ticketTemplate, 999);
     const QString timestamp = nowUtc();

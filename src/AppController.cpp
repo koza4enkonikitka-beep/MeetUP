@@ -6,6 +6,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QImage>
+#include <QPainter>
 #include <QPermissions>
 #include <QRandomGenerator>
 #include <QSettings>
@@ -18,16 +20,16 @@
 #endif
 
 #ifdef Q_OS_ANDROID
-static DriveSync *g_driveSync = nullptr;
+static SheetsSync *g_sheetsSync = nullptr;
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_meetup_app_MeetUpActivity_nativeOAuthCallback(JNIEnv *, jclass, jstring value)
 {
     const QJniObject jniUrl(value);
     const QString url = jniUrl.toString();
-    if (g_driveSync) {
-        QMetaObject::invokeMethod(g_driveSync, [url]() {
-            g_driveSync->handleOAuthCallback(QUrl(url));
+    if (g_sheetsSync) {
+        QMetaObject::invokeMethod(g_sheetsSync, [url]() {
+            g_sheetsSync->handleOAuthCallback(QUrl(url));
         }, Qt::QueuedConnection);
     }
 }
@@ -35,18 +37,16 @@ Java_com_meetup_app_MeetUpActivity_nativeOAuthCallback(JNIEnv *, jclass, jstring
 
 AppController::AppController(QObject *parent)
     : QObject(parent), m_database(this), m_eventModel(&m_database, this),
-      m_guestModel(&m_database, this), m_drive(&m_database, this), m_scanner(this)
+      m_guestModel(&m_database, this), m_sheets(&m_database, this), m_scanner(this)
 {
 #ifdef Q_OS_ANDROID
-    g_driveSync = &m_drive;
+    g_sheetsSync = &m_sheets;
 #endif
     m_scanDebounce.start();
     connect(&m_database, &Database::replaced, this, &AppController::refresh);
-    connect(&m_drive, &DriveSync::databaseChanged, this, &AppController::refresh);
-    connect(&m_drive, &DriveSync::freshDatabaseDownloaded,
-            this, &AppController::hasLocalDatabaseChanged);
-    connect(&m_drive, &DriveSync::statusChanged, this, [this]() {
-        emit notification(m_drive.status());
+    connect(&m_sheets, &SheetsSync::statusChanged, this, [this]() {
+        if (!m_sheets.status().isEmpty())
+            emit notification(m_sheets.status());
     });
 }
 
@@ -85,7 +85,7 @@ bool AppController::resetDatabase()
     m_database.close();
     QSettings settings;
     settings.remove(QStringLiteral("security/savedPassphrase"));
-    m_drive.resetBaseline();
+    m_sheets.resetBaseline();
     const bool removed = QFile::remove(m_database.filePath());
     emit unlockedChanged();
     emit hasLocalDatabaseChanged();
@@ -385,4 +385,55 @@ void AppController::refreshModels()
 void AppController::refresh()
 {
     refreshModels();
+}
+
+bool AppController::exportTicketTemplate(const QString &fileUrl, int layout)
+{
+    QString path = QUrl(fileUrl).isLocalFile() ? QUrl(fileUrl).toLocalFile() : fileUrl;
+    if (path.isEmpty())
+        return false;
+    if (!path.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive))
+        path += QStringLiteral(".png");
+
+    const bool split = (layout == 1);
+    QImage img(split ? 540 : 340, split ? 280 : 540, QImage::Format_ARGB32);
+    img.fill(Qt::white);
+
+    QPainter p(&img);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setPen(QPen(QColor(QStringLiteral("#D0D5DD")), 2, Qt::DashLine));
+    p.drawRect(img.rect().adjusted(10, 10, -10, -10));
+
+    p.setBrush(QColor(QStringLiteral("#EEF0F6")));
+    p.setPen(Qt::NoPen);
+    if (split) {
+        p.drawRoundedRect(22, 24, 320, 110, 10, 10);
+        p.drawRoundedRect(22, 150, 320, 100, 10, 10);
+        p.drawRoundedRect(368, 65, 150, 150, 12, 12);
+    } else {
+        p.drawRoundedRect(25, 25, 290, 130, 10, 10);
+        p.drawRoundedRect(61, 180, 218, 218, 14, 14);
+        p.drawRoundedRect(25, 420, 290, 90, 10, 10);
+    }
+    p.end();
+
+    const bool ok = img.save(path, "PNG");
+    emit notification(ok ? QStringLiteral("Шаблон билета сохранён.") : QStringLiteral("Не удалось сохранить шаблон."));
+    return ok;
+}
+
+void AppController::enterValidatorMode(const QVariantMap &publicEventData)
+{
+    m_publicEvent = publicEventData;
+    m_validatorMode = true;
+    emit publicEventChanged();
+    emit validatorModeChanged();
+}
+
+void AppController::exitValidatorMode()
+{
+    m_validatorMode = false;
+    m_publicEvent.clear();
+    emit publicEventChanged();
+    emit validatorModeChanged();
 }

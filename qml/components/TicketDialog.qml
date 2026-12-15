@@ -28,7 +28,7 @@ Dialog {
     }
 
     function exportAndShare() {
-        ticket.grabToImage(function(result) {
+        ticketWrapper.grabToImage(function(result) {
             const path = app.ticketPath(root.guestId)
             if (result.saveToFile(path)) {
                 if (app.shareTicket(path) && root.shareOnOpen)
@@ -56,14 +56,22 @@ Dialog {
         }
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: ticket.height * ticket.scale
-            TicketCard {
-                id: ticket
-                eventData: root.eventData
-                guestData: root.guestData
+            Layout.preferredHeight: ticketWrapper.height * ticketWrapper.scale
+            Rectangle {
+                id: ticketWrapper
+                width: ticket.width + 24
+                height: ticket.height + 24
+                color: "#FFFFFF"
+                radius: 16
                 anchors.horizontalCenter: parent.horizontalCenter
                 scale: Math.min(1, parent.width / width)
                 transformOrigin: Item.Top
+                TicketCard {
+                    id: ticket
+                    anchors.centerIn: parent
+                    eventData: root.eventData
+                    guestData: root.guestData
+                }
             }
         }
         AppButton {

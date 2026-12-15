@@ -17,127 +17,79 @@ Dialog {
             Layout.fillWidth: true
             spacing: 10
             Text {
-                text: "Google Drive"
+                text: "Google Таблицы (Apps Script)"
                 color: Theme.text
-                font.pixelSize: 23
+                font.pixelSize: 21
                 font.weight: Font.DemiBold
                 Layout.fillWidth: true
             }
             AppButton {
                 visible: app.hasLocalDatabase && app.unlocked
-                enabled: !app.drive.busy
+                enabled: !app.sheets.busy
                 text: "Сбросить БД"
                 primary: false
                 danger: true
-                implicitHeight: 42
+                implicitHeight: 40
                 padding: 10
-                leftPadding: 10
-                rightPadding: 10
                 font.pixelSize: 12
                 onClicked: resetConfirm.open()
             }
         }
         Text {
-            text: "Drive хранит только зашифрованную базу. Парольная фраза и расшифрованные данные в облако не отправляются."
+            text: "Таблица хранит мероприятия и гостей. Валидатор по UUID получает только открытые данные (название, место, время) без статистики и списка гостей."
             color: Theme.textMuted
             font.pixelSize: 13
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }
         TextField {
-            id: clientIdField
-            visible: !app.drive.embeddedCredentials
+            id: urlField
             Layout.fillWidth: true
-            placeholderText: "OAuth Client ID (Desktop app)"
-            text: app.drive.clientId
+            placeholderText: "URL веб-приложения Apps Script"
+            text: app.sheets.scriptUrl
             selectByMouse: true
-            onEditingFinished: app.drive.clientId = text
+            onEditingFinished: app.sheets.scriptUrl = text
         }
         TextField {
-            id: clientSecretField
-            visible: !app.drive.embeddedCredentials
+            id: keyField
+            visible: app.unlocked
             Layout.fillWidth: true
-            placeholderText: "OAuth Client Secret"
-            text: app.drive.clientSecret
+            placeholderText: "Ключ создателя (ADMIN_KEY)"
+            text: app.sheets.adminKey
             echoMode: TextInput.Password
             selectByMouse: true
-            onEditingFinished: app.drive.clientSecret = text
-        }
-        TextField {
-            visible: !app.drive.embeddedCredentials
-            Layout.fillWidth: true
-            placeholderText: "Redirect URI создаётся автоматически"
-            text: app.drive.redirectUri
-            readOnly: true
+            onEditingFinished: app.sheets.adminKey = text
         }
         AppButton {
-            visible: !app.drive.signedIn
-            text: app.drive.busy ? "Ожидание входа…" : "Войти через Google"
-            enabled: !app.drive.busy
+            visible: app.unlocked
+            text: app.sheets.busy ? "Синхронизация…" : "Синхронизировать с Таблицей"
+            enabled: !app.sheets.busy
             Layout.fillWidth: true
             onClicked: {
-                app.drive.clientId = clientIdField.text
-                app.drive.clientSecret = clientSecretField.text
-                app.drive.signIn()
+                app.sheets.scriptUrl = urlField.text
+                app.sheets.adminKey = keyField.text
+                app.sheets.sync()
             }
-        }
-        AppButton {
-            visible: !app.hasLocalDatabase && app.drive.signedIn
-            text: "Скачать базу с Drive"
-            enabled: !app.drive.busy
-            Layout.fillWidth: true
-            onClicked: app.drive.downloadFresh()
-        }
-        AppButton {
-            visible: app.unlocked && app.drive.signedIn
-            text: app.drive.busy ? "Синхронизация…" : "Синхронизировать"
-            enabled: !app.drive.busy
-            Layout.fillWidth: true
-            onClicked: app.drive.sync()
-        }
-        ColumnLayout {
-            visible: app.drive.conflict && app.unlocked
-            spacing: 9
-            Layout.fillWidth: true
-            Text {
-                text: "Изменились обе версии. Выберите источник — другая версия будет перезаписана."
-                color: Theme.warning
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-            AppButton {
-                text: "Сохранить локальную версию"
-                primary: false
-                Layout.fillWidth: true
-                onClicked: app.drive.forceUpload()
-            }
-            AppButton {
-                text: "Взять версию с Drive"
-                primary: false
-                danger: true
-                Layout.fillWidth: true
-                onClicked: app.drive.forceDownload()
-            }
-        }
-        AppButton {
-            visible: app.drive.signedIn
-            text: "Отключить Google"
-            primary: false
-            enabled: !app.drive.busy
-            Layout.fillWidth: true
-            onClicked: app.drive.signOut()
         }
         Text {
-            id: statusText
-            text: app.drive.status
+            text: app.sheets.status
             visible: text.length > 0
             color: Theme.textMuted
             font.pixelSize: 12
             wrapMode: Text.Wrap
             Layout.fillWidth: true
         }
-        BusyIndicator { visible: app.drive.busy; running: visible; Layout.alignment: Qt.AlignHCenter }
-        AppButton { text: "Закрыть"; primary: false; Layout.fillWidth: true; onClicked: root.close() }
+        BusyIndicator { visible: app.sheets.busy; running: visible; Layout.alignment: Qt.AlignHCenter }
+        AppButton {
+            text: "Сохранить и закрыть"
+            primary: false
+            Layout.fillWidth: true
+            onClicked: {
+                app.sheets.scriptUrl = urlField.text
+                if (app.unlocked) app.sheets.adminKey = keyField.text
+                root.close()
+            }
+        }
     }
 
     Dialog {
@@ -146,50 +98,19 @@ Dialog {
         anchors.centerIn: parent
         standardButtons: Dialog.NoButton
         width: Math.min(390, root.width - 32)
-        onOpened: resetErrorText.text = ""
         contentItem: ColumnLayout {
             spacing: 16
-            Text {
-                text: "Сбросить локальную базу?"
-                color: Theme.text
-                font.pixelSize: 21
-                font.weight: Font.DemiBold
-                Layout.fillWidth: true
-            }
-            Text {
-                text: "Все мероприятия, гости и статистика на этом устройстве будут удалены вместе с запомненной парольной фразой. Копия на Google Drive останется. После сброса откроется окно создания базы с новой фразой."
-                color: Theme.textMuted
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
-            Text {
-                id: resetErrorText
-                visible: text.length > 0
-                color: Theme.danger
-                wrapMode: Text.Wrap
-                Layout.fillWidth: true
-            }
+            Text { text: "Сбросить локальную базу?"; color: Theme.text; font.pixelSize: 20; font.weight: Font.DemiBold }
+            Text { text: "Локальная база и парольная фраза будут удалены. Данные в Google Таблице останутся."; color: Theme.textMuted; wrapMode: Text.Wrap; Layout.fillWidth: true }
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 10
-                AppButton {
-                    text: "Отмена"
-                    primary: false
-                    Layout.fillWidth: true
-                    onClicked: resetConfirm.close()
-                }
+                AppButton { text: "Отмена"; primary: false; Layout.fillWidth: true; onClicked: resetConfirm.close() }
                 AppButton {
                     text: "Удалить всё"
                     danger: true
                     Layout.fillWidth: true
-                    onClicked: {
-                        if (app.resetDatabase()) {
-                            resetConfirm.close()
-                            root.close()
-                        } else {
-                            resetErrorText.text = app.lastError().length ? app.lastError() : "Не удалось удалить локальную базу."
-                        }
-                    }
+                    onClicked: { app.resetDatabase(); resetConfirm.close(); root.close() }
                 }
             }
         }

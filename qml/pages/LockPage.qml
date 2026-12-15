@@ -8,11 +8,9 @@ Page {
     id: root
     background: Rectangle { color: Theme.background }
     Connections {
-        target: app.drive
-        function onFreshDatabaseDownloaded() {
-            passwordField.text = ""
-            confirmField.text = ""
-            errorText.text = "База загружена. Введите общую парольную фразу."
+        target: app.sheets
+        function onPublicEventLoaded(ev) {
+            app.enterValidatorMode(ev)
         }
     }
 
@@ -131,8 +129,41 @@ Page {
                 }
             }
         }
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: valCol.implicitHeight + 22
+            radius: 14
+            color: Theme.surface
+            border.color: Theme.border
+            border.width: 1
+            ColumnLayout {
+                id: valCol
+                anchors.fill: parent
+                anchors.margins: 11
+                spacing: 8
+                Text {
+                    text: "Вход валидатора по UUID мероприятия"
+                    color: Theme.textMuted
+                    font.pixelSize: 12
+                    Layout.fillWidth: true
+                }
+                TextField {
+                    id: validatorUuidField
+                    Layout.fillWidth: true
+                    placeholderText: "UUID мероприятия"
+                    selectByMouse: true
+                }
+                AppButton {
+                    text: app.sheets.busy ? "Проверка…" : "Войти как валидатор"
+                    primary: false
+                    enabled: !app.sheets.busy && validatorUuidField.text.trim().length > 0
+                    Layout.fillWidth: true
+                    onClicked: app.sheets.joinAsValidator(validatorUuidField.text.trim())
+                }
+            }
+        }
         AppButton {
-            text: "Google Drive / загрузить базу"
+            text: "Настройки Google Таблиц"
             primary: false
             iconSource: "qrc:/qt/qml/MeetUP/assets/icons/cloud.svg"
             Layout.fillWidth: true

@@ -134,7 +134,7 @@ set(APP_SOURCES
     src/QrCodeItem.h src/QrCodeItem.cpp
     src/QrScanner.h src/QrScanner.cpp
     src/AndroidShare.h src/AndroidShare.cpp
-    src/DriveSync.h src/DriveSync.cpp
+    src/SheetsSync.h src/SheetsSync.cpp
     src/AppController.h src/AppController.cpp)
 
 qt_add_executable(appMeetUP MANUAL_FINALIZATION ${APP_SOURCES})

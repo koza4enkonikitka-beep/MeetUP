@@ -21,10 +21,11 @@ ApplicationWindow {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: app.unlocked ? shellComponent : lockComponent
+        sourceComponent: app.validatorMode ? validatorOnlyComponent : (app.unlocked ? shellComponent : lockComponent)
     }
     Component.onCompleted: app.tryAutoUnlock()
     Component { id: lockComponent; LockPage {} }
+    Component { id: validatorOnlyComponent; ValidatorPage {} }
     Component {
         id: shellComponent
         StackView {

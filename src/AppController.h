@@ -1,7 +1,7 @@
 #pragma once
 
 #include "Database.h"
-#include "DriveSync.h"
+#include "SheetsSync.h"
 #include "Models.h"
 #include "QrScanner.h"
 
@@ -21,7 +21,9 @@ class AppController : public QObject
     Q_PROPERTY(bool cameraPermissionGranted READ cameraPermissionGranted NOTIFY cameraPermissionChanged)
     Q_PROPERTY(EventModel *eventModel READ eventModel CONSTANT)
     Q_PROPERTY(GuestModel *guestModel READ guestModel CONSTANT)
-    Q_PROPERTY(DriveSync *drive READ drive CONSTANT)
+    Q_PROPERTY(SheetsSync *sheets READ sheets CONSTANT)
+    Q_PROPERTY(bool validatorMode READ validatorMode NOTIFY validatorModeChanged)
+    Q_PROPERTY(QVariantMap publicEvent READ publicEvent NOTIFY publicEventChanged)
     Q_PROPERTY(QrScanner *scanner READ scanner CONSTANT)
     Q_PROPERTY(QStringList customTemplates READ customTemplates NOTIFY customTemplatesChanged)
     Q_PROPERTY(QVariant stackView READ stackView WRITE setStackView NOTIFY stackViewChanged)
@@ -37,7 +39,9 @@ public:
     bool cameraPermissionGranted() const;
     EventModel *eventModel() { return &m_eventModel; }
     GuestModel *guestModel() { return &m_guestModel; }
-    DriveSync *drive() { return &m_drive; }
+    SheetsSync *sheets() { return &m_sheets; }
+    bool validatorMode() const { return m_validatorMode; }
+    QVariantMap publicEvent() const { return m_publicEvent; }
     QrScanner *scanner() { return &m_scanner; }
     QVariant stackView() const { return QVariant::fromValue(m_stackView); }
     void setStackView(const QVariant &stackView) {
@@ -51,6 +55,9 @@ public:
     Q_INVOKABLE bool resetDatabase();
     Q_INVOKABLE QString generatePassphrase();
     Q_INVOKABLE QString importTicketTemplate(const QString &sourcePath, int layout = 0);
+    Q_INVOKABLE bool exportTicketTemplate(const QString &fileUrl, int layout = 0);
+    Q_INVOKABLE void enterValidatorMode(const QVariantMap &publicEventData);
+    Q_INVOKABLE void exitValidatorMode();
     Q_INVOKABLE QString customTemplatePath(const QString &name) const;
     Q_INVOKABLE int customTemplateLayout(const QString &name) const;
     QStringList customTemplates() const;
@@ -81,6 +88,8 @@ signals:
     void notification(const QString &message);
     void customTemplatesChanged();
     void stackViewChanged();
+    void validatorModeChanged();
+    void publicEventChanged();
 
 private:
     void refreshCounts();
@@ -91,7 +100,9 @@ private:
     Database m_database;
     EventModel m_eventModel;
     GuestModel m_guestModel;
-    DriveSync m_drive;
+    SheetsSync m_sheets;
+    bool m_validatorMode = false;
+    QVariantMap m_publicEvent;
     QrScanner m_scanner;
     QString m_currentEventId;
     EventCounts m_counts;
