@@ -25,7 +25,7 @@ ApplicationWindow {
     }
     Component.onCompleted: app.tryAutoUnlock()
     Component { id: lockComponent; LockPage {} }
-    Component { id: validatorOnlyComponent; ValidatorPage {} }
+    Component { id: validatorOnlyComponent; ValidatorPage { validatorOnly: true } }
     Component {
         id: shellComponent
         StackView {

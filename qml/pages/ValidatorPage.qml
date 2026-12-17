@@ -9,9 +9,10 @@ import "../components"
 Page {
     id: root
     property bool exitMode: false
+    property bool validatorOnly: false
     property bool resultVisible: false
     property var scanResult: ({})
-    readonly property bool activePage: app.validatorMode || root.StackView.status === StackView.Active
+    readonly property bool activePage: validatorOnly ? app.validatorMode : (!app.validatorMode && root.StackView.status === StackView.Active)
     readonly property bool hasEvent: app.validatorMode ? (app.publicEvent && app.publicEvent.code && app.publicEvent.code.length > 0) : (eventBox.currentValue && eventBox.currentValue !== "__code__")
     background: Rectangle { color: Theme.background }
 
