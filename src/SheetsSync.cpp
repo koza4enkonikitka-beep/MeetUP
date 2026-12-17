@@ -401,10 +401,46 @@ void SheetsSync::sync()
                 m_database->setEventCode(entry.value(QStringLiteral("id")).toString(),
                                          entry.value(QStringLiteral("code")).toString());
             }
+            const auto stats = res.value(QStringLiteral("guestStats")).toArray();
+            for (const QJsonValue &value : stats) {
+                const QJsonObject entry = value.toObject();
+                m_database->updateGuestStats(entry.value(QStringLiteral("id")).toString(),
+                                             entry.value(QStringLiteral("status")).toInt(),
+                                             entry.value(QStringLiteral("entries")).toInt(),
+                                             entry.value(QStringLiteral("exits")).toInt());
+            }
+            emit statsUpdated();
             setStatus(QStringLiteral("Опубликовано мероприятий: %1").arg(count));
         } else {
             setStatus(res.value(QStringLiteral("error")).toString(QStringLiteral("Ошибка публикации.")));
         }
+    });
+}
+
+void SheetsSync::pullStats()
+{
+    if (m_busy || !m_connected || !m_database->isOpen() || m_scriptUrl.isEmpty())
+        return;
+    const QString ownerToken = m_settings.value(QStringLiteral("sheets/ownerToken")).toString();
+    if (ownerToken.size() != 64)
+        return;
+    setBusy(true);
+    postAction(QJsonObject{
+        {QStringLiteral("action"), QStringLiteral("getOwnerStats")},
+        {QStringLiteral("ownerToken"), ownerToken}
+    }, [this](bool ok, const QJsonObject &res) {
+        setBusy(false);
+        if (!ok || !res.value(QStringLiteral("ok")).toBool())
+            return;
+        const auto stats = res.value(QStringLiteral("guestStats")).toArray();
+        for (const QJsonValue &value : stats) {
+            const QJsonObject entry = value.toObject();
+            m_database->updateGuestStats(entry.value(QStringLiteral("id")).toString(),
+                                         entry.value(QStringLiteral("status")).toInt(),
+                                         entry.value(QStringLiteral("entries")).toInt(),
+                                         entry.value(QStringLiteral("exits")).toInt());
+        }
+        emit statsUpdated();
     });
 }
 

@@ -37,6 +37,7 @@ public:
     std::optional<Guest> guest(const QString &guestId) const;
     bool saveGuest(Guest *guest);
     bool setEventCode(const QString &eventId, const QString &code);
+    bool updateGuestStats(const QString &guestId, int status, int entries, int exits);
     bool deleteGuest(const QString &guestId);
     EventCounts counts(const QString &eventId);
 

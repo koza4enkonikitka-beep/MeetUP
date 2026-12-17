@@ -35,6 +35,7 @@ public:
     void setAdminKey(const QString &key);
 
     Q_INVOKABLE void sync();
+    Q_INVOKABLE void pullStats();
     Q_INVOKABLE void connectGoogle();
     Q_INVOKABLE void disconnectGoogle();
     Q_INVOKABLE void joinAsValidator(const QString &uuid);
@@ -52,6 +53,7 @@ signals:
     void adminKeyChanged();
     void publicEventLoaded(const QVariantMap &eventData);
     void remoteValidationFinished(const QVariantMap &result);
+    void statsUpdated();
 
 private:
     void setBusy(bool busy);
