@@ -12,7 +12,7 @@ Page {
     property bool validatorOnly: false
     property bool resultVisible: false
     property var scanResult: ({})
-    readonly property bool activePage: validatorOnly ? app.validatorMode : (!app.validatorMode && root.StackView.status === StackView.Active)
+    readonly property bool activePage: validatorOnly ? app.validatorMode : root.StackView.status === StackView.Active
     readonly property bool hasEvent: app.validatorMode ? (app.publicEvent && app.publicEvent.code && app.publicEvent.code.length > 0) : (eventBox.currentValue && eventBox.currentValue !== "__code__")
     background: Rectangle { color: Theme.background }
 
@@ -136,13 +136,31 @@ Page {
                 anchors.fill: parent
                 anchors.margins: 11
                 spacing: 4
-                Text {
-                    text: app.publicEvent.name || "Мероприятие"
-                    color: Theme.text
-                    font.pixelSize: 18
-                    font.weight: Font.DemiBold
-                    wrapMode: Text.Wrap
+                RowLayout {
                     Layout.fillWidth: true
+                    spacing: 10
+                    Text {
+                        text: app.publicEvent.name || "Мероприятие"
+                        color: Theme.text
+                        font.pixelSize: 18
+                        font.weight: Font.DemiBold
+                        wrapMode: Text.Wrap
+                        Layout.fillWidth: true
+                    }
+                    Rectangle {
+                        visible: app.validatorMode
+                        width: 28
+                        height: 28
+                        radius: 14
+                        color: Theme.success
+                        Text {
+                            anchors.centerIn: parent
+                            text: "✓"
+                            color: "#FFFFFF"
+                            font.pixelSize: 19
+                            font.weight: Font.Bold
+                        }
+                    }
                 }
                 Text {
                     text: "Данные загружены. Подключено по коду: " + (app.publicEvent.code || "")

@@ -21,7 +21,7 @@ ApplicationWindow {
 
     Loader {
         anchors.fill: parent
-        sourceComponent: app.validatorMode ? validatorOnlyComponent : (app.unlocked ? shellComponent : lockComponent)
+        sourceComponent: app.unlocked ? shellComponent : (app.validatorMode ? validatorOnlyComponent : lockComponent)
     }
     Component.onCompleted: app.tryAutoUnlock()
     Component { id: lockComponent; LockPage {} }
