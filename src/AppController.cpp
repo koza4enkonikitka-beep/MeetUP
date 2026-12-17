@@ -427,6 +427,8 @@ void AppController::enterValidatorMode(const QVariantMap &publicEventData)
 {
     m_publicEvent = publicEventData;
     m_validatorMode = true;
+    emit notification(QStringLiteral("Данные мероприятия загружены. Подключено по коду: %1")
+                          .arg(m_publicEvent.value(QStringLiteral("code")).toString()));
     emit publicEventChanged();
     emit validatorModeChanged();
 }

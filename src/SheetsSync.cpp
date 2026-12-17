@@ -4,6 +4,7 @@
 
 #include <QCryptographicHash>
 #include <QDateTime>
+#include <QDebug>
 #include <QDesktopServices>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -432,13 +433,16 @@ void SheetsSync::joinAsValidator(const QString &uuid)
 
 void SheetsSync::validateRemoteQr(const QString &uuid, const QString &payload, bool exitMode)
 {
+    qDebug().noquote() << QStringLiteral("MeetUP remote scan: event=%1 payload=%2").arg(uuid, payload);
     postAction(QJsonObject{
         {QStringLiteral("action"), QStringLiteral("validateQr")},
         {QStringLiteral("uuid"), uuid.trimmed()},
         {QStringLiteral("payload"), payload.trimmed()},
         {QStringLiteral("exitMode"), exitMode},
         {QStringLiteral("requestId"), QUuid::createUuid().toString(QUuid::WithoutBraces)}
-    }, [this](bool ok, const QJsonObject &res) {
+    }, [this, uuid](bool ok, const QJsonObject &res) {
+        qDebug().noquote() << QStringLiteral("MeetUP remote validation: event=%1 response=%2")
+                              .arg(uuid, QString::fromUtf8(QJsonDocument(res).toJson(QJsonDocument::Compact)));
         QVariantMap out;
         if (!ok) {
             out = {{QStringLiteral("kind"), QStringLiteral("red")},

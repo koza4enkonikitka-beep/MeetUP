@@ -482,7 +482,7 @@ QString Database::guestQr(const QString &guestId) const
 {
     if (!guest(guestId))
         return {};
-    return Crypto::shortGuestPayload(guestId, signingSecret());
+    return Crypto::signedGuestPayload(guestId, signingSecret());
 }
 
 ScanDecision Database::validateQr(const QString &payload, const QString &eventId,
@@ -493,17 +493,8 @@ ScanDecision Database::validateQr(const QString &payload, const QString &eventId
     invalid.title = QStringLiteral("Недействительный QR");
     invalid.message = QStringLiteral("Код не найден или подпись не совпадает");
 
-    const QByteArray secret = signingSecret();
-    if (!Crypto::verifyGuestPayload(payload, secret, &guestId)) {
-        for (const Guest &candidate : guests(eventId)) {
-            if (Crypto::shortGuestPayload(candidate.id, secret) == payload) {
-                guestId = candidate.id;
-                break;
-            }
-        }
-        if (guestId.isEmpty())
-            return invalid;
-    }
+    if (!Crypto::verifyGuestPayload(payload, signingSecret(), &guestId))
+        return invalid;
     auto found = guest(guestId);
     if (!found || found->eventId != eventId) {
         invalid.message = QStringLiteral("Гость не относится к выбранному мероприятию");

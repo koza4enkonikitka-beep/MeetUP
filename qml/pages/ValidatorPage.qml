@@ -144,6 +144,14 @@ Page {
                     Layout.fillWidth: true
                 }
                 Text {
+                    text: "Данные загружены. Подключено по коду: " + (app.publicEvent.code || "")
+                    color: Theme.success
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    wrapMode: Text.Wrap
+                    Layout.fillWidth: true
+                }
+                Text {
                     text: (app.publicEvent.venue || "") + "  ·  " + (app.publicEvent.startAt || "")
                     color: Theme.textMuted
                     font.pixelSize: 13
