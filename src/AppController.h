@@ -6,6 +6,7 @@
 #include "QrScanner.h"
 
 #include <QElapsedTimer>
+#include <QImage>
 #include <QObject>
 #include <QVariantMap>
 
@@ -57,7 +58,7 @@ public:
     Q_INVOKABLE bool resetDatabase();
     Q_INVOKABLE QString generatePassphrase();
     Q_INVOKABLE QString importTicketTemplate(const QString &sourcePath, int layout = 0);
-    Q_INVOKABLE bool exportTicketTemplate(const QString &fileUrl, int layout = 0);
+    Q_INVOKABLE bool exportTicketImage(const QString &fileUrl, const QImage &image);
     Q_INVOKABLE void enterValidatorMode(const QVariantMap &publicEventData);
     Q_INVOKABLE void exitValidatorMode();
     Q_INVOKABLE QString customTemplatePath(const QString &name) const;

@@ -127,6 +127,19 @@ QString Crypto::signedGuestPayload(const QString &guestId, const QByteArray &sec
     return QString::fromLatin1(body + '.' + base64Url(signature));
 }
 
+QString Crypto::shortGuestPayload(const QString &guestId, const QByteArray &secret)
+{
+    static const char alphabet[] = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+    const QByteArray body = QByteArrayLiteral("MUP2.") + guestId.toUtf8();
+    const QByteArray signature = QMessageAuthenticationCode::hash(
+        body, secret, QCryptographicHash::Sha256).left(8);
+    QString result;
+    result.reserve(8);
+    for (const char byte : signature)
+        result.append(alphabet[static_cast<unsigned char>(byte) % 32]);
+    return result;
+}
+
 bool Crypto::verifyGuestPayload(const QString &payload, const QByteArray &secret,
                                 QString *guestId)
 {

@@ -1,6 +1,7 @@
 #include "AndroidShare.h"
 
 #include <QDesktopServices>
+#include <QFile>
 #include <QFileInfo>
 #include <QUrl>
 
@@ -34,5 +35,56 @@ bool AndroidShare::sharePng(const QString &absolutePath, QString *error)
     return true;
 #else
     return QDesktopServices::openUrl(QUrl::fromLocalFile(absolutePath));
+#endif
+}
+
+bool AndroidShare::writeBytes(const QString &target, const QByteArray &data, QString *error)
+{
+    if (!target.startsWith(QStringLiteral("content://"))) {
+        const QUrl url(target);
+        const QString path = url.isLocalFile() ? url.toLocalFile() : target;
+        QFile file(path);
+        if (!file.open(QIODevice::WriteOnly)) {
+            if (error)
+                *error = file.errorString();
+            return false;
+        }
+        if (file.write(data) != data.size()) {
+            if (error)
+                *error = file.errorString();
+            return false;
+        }
+        return true;
+    }
+#ifdef Q_OS_ANDROID
+    const QJniObject context = QNativeInterface::QAndroidApplication::context();
+    const QJniObject uri = QJniObject::fromString(target);
+    QJniEnvironment environment;
+    jbyteArray bytes = environment->NewByteArray(data.size());
+    if (!bytes) {
+        if (error)
+            *error = QStringLiteral("Не удалось подготовить PNG для сохранения.");
+        return false;
+    }
+    environment->SetByteArrayRegion(bytes, 0, data.size(),
+        reinterpret_cast<const jbyte *>(data.constData()));
+    const jboolean written = QJniObject::callStaticMethod<jboolean>(
+        "com/meetup/app/ShareUtils", "writeBytes",
+        "(Landroid/content/Context;Ljava/lang/String;[B)Z",
+        context.object(), uri.object(), bytes);
+    environment->DeleteLocalRef(bytes);
+    if (environment->ExceptionCheck()) {
+        environment->ExceptionClear();
+        if (error)
+            *error = QStringLiteral("Android не смог сохранить PNG.");
+        return false;
+    }
+    if (!written && error)
+        *error = QStringLiteral("Android не смог записать PNG.");
+    return written;
+#else
+    if (error)
+        *error = QStringLiteral("Этот адрес файла не поддерживается.");
+    return false;
 #endif
 }

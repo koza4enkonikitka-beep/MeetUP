@@ -2,12 +2,12 @@
 
 #include "AndroidShare.h"
 
+#include <QBuffer>
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
-#include <QPainter>
 #include <QPermissions>
 #include <QRandomGenerator>
 #include <QSettings>
@@ -398,38 +398,28 @@ void AppController::refresh()
     refreshModels();
 }
 
-bool AppController::exportTicketTemplate(const QString &fileUrl, int layout)
+bool AppController::exportTicketImage(const QString &fileUrl, const QImage &image)
 {
     QString path = QUrl(fileUrl).isLocalFile() ? QUrl(fileUrl).toLocalFile() : fileUrl;
-    if (path.isEmpty())
+    if (path.isEmpty() || image.isNull()) {
+        emit notification(QStringLiteral("Не удалось получить изображение билета."));
         return false;
-    if (!path.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive))
+    }
+    if (!path.startsWith(QStringLiteral("content://"))
+        && !path.endsWith(QStringLiteral(".png"), Qt::CaseInsensitive))
         path += QStringLiteral(".png");
 
-    const bool split = (layout == 1);
-    QImage img(split ? 540 : 340, split ? 280 : 540, QImage::Format_ARGB32);
-    img.fill(Qt::white);
-
-    QPainter p(&img);
-    p.setRenderHint(QPainter::Antialiasing);
-    p.setPen(QPen(QColor(QStringLiteral("#D0D5DD")), 2, Qt::DashLine));
-    p.drawRect(img.rect().adjusted(10, 10, -10, -10));
-
-    p.setBrush(QColor(QStringLiteral("#EEF0F6")));
-    p.setPen(Qt::NoPen);
-    if (split) {
-        p.drawRoundedRect(22, 24, 320, 110, 10, 10);
-        p.drawRoundedRect(22, 150, 320, 100, 10, 10);
-        p.drawRoundedRect(368, 65, 150, 150, 12, 12);
-    } else {
-        p.drawRoundedRect(25, 25, 290, 130, 10, 10);
-        p.drawRoundedRect(61, 180, 218, 218, 14, 14);
-        p.drawRoundedRect(25, 420, 290, 90, 10, 10);
+    QByteArray encoded;
+    QBuffer buffer(&encoded);
+    if (!buffer.open(QIODevice::WriteOnly) || !image.save(&buffer, "PNG")) {
+        emit notification(QStringLiteral("Не удалось создать изображение шаблона."));
+        return false;
     }
-    p.end();
-
-    const bool ok = img.save(path, "PNG");
-    emit notification(ok ? QStringLiteral("Шаблон билета сохранён.") : QStringLiteral("Не удалось сохранить шаблон."));
+    buffer.close();
+    QString error;
+    const bool ok = AndroidShare::writeBytes(path, encoded, &error);
+    emit notification(ok ? QStringLiteral("Шаблон билета сохранён.")
+                         : (error.isEmpty() ? QStringLiteral("Не удалось сохранить шаблон.") : error));
     return ok;
 }
 

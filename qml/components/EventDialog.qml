@@ -158,7 +158,12 @@ Dialog {
         fileMode: FileDialog.SaveFile
         defaultSuffix: "png"
         nameFilters: ["PNG изображение (*.png)"]
-        onAccepted: app.exportTicketTemplate(selectedFile.toString(), layoutBox.currentIndex)
+        onAccepted: {
+            const target = selectedFile.toString()
+            ticketPreview.grabToImage(function(result) {
+                app.exportTicketImage(target, result.image)
+            })
+        }
     }
 
     FileDialog {
@@ -248,6 +253,7 @@ Dialog {
                 border.width: 1
             }
             TicketCard {
+                id: ticketPreview
                 anchors.top: parent.top
                 anchors.topMargin: 10
                 anchors.horizontalCenter: parent.horizontalCenter

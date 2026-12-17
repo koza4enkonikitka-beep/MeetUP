@@ -371,9 +371,18 @@ bool Database::saveEvent(Event *event)
     const bool creating = event->id.isEmpty();
     if (creating) {
         event->id = newId();
-        event->code = newId();
-        while (event->code == event->id)
-            event->code = newId();
+        for (int attempt = 0; attempt < 100; ++attempt) {
+            event->code = Crypto::randomCode(8);
+            bool exists = false;
+            query(QStringLiteral("SELECT 1 FROM events WHERE code=? LIMIT 1;"), {event->code},
+                  [&exists](sqlite3_stmt *) { exists = true; });
+            if (!exists)
+                break;
+            if (attempt == 99) {
+                setError(QStringLiteral("Не удалось создать уникальный код мероприятия."));
+                return false;
+            }
+        }
     }
     event->ticketTemplate = qBound(-1, event->ticketTemplate, 999);
     const QString timestamp = nowUtc();
@@ -473,7 +482,7 @@ QString Database::guestQr(const QString &guestId) const
 {
     if (!guest(guestId))
         return {};
-    return Crypto::signedGuestPayload(guestId, signingSecret());
+    return Crypto::shortGuestPayload(guestId, signingSecret());
 }
 
 ScanDecision Database::validateQr(const QString &payload, const QString &eventId,
@@ -484,8 +493,17 @@ ScanDecision Database::validateQr(const QString &payload, const QString &eventId
     invalid.title = QStringLiteral("Недействительный QR");
     invalid.message = QStringLiteral("Код не найден или подпись не совпадает");
 
-    if (!Crypto::verifyGuestPayload(payload, signingSecret(), &guestId))
-        return invalid;
+    const QByteArray secret = signingSecret();
+    if (!Crypto::verifyGuestPayload(payload, secret, &guestId)) {
+        for (const Guest &candidate : guests(eventId)) {
+            if (Crypto::shortGuestPayload(candidate.id, secret) == payload) {
+                guestId = candidate.id;
+                break;
+            }
+        }
+        if (guestId.isEmpty())
+            return invalid;
+    }
     auto found = guest(guestId);
     if (!found || found->eventId != eventId) {
         invalid.message = QStringLiteral("Гость не относится к выбранному мероприятию");
