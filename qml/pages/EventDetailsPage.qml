@@ -9,7 +9,7 @@ Page {
     property string eventId: ""
     property var info: ({})
     background: Rectangle { color: Theme.background }
-    Component.onCompleted: { app.selectEvent(eventId); info = app.eventById(eventId) }
+    Component.onCompleted: { app.selectEvent(eventId); info = app.eventById(eventId); app.sheets.pullStats() }
     Connections {
         target: app.eventModel
         function onModelReset() { root.info = app.eventById(root.eventId) }
@@ -33,6 +33,13 @@ Page {
                 font.weight: Font.DemiBold
                 elide: Text.ElideRight
                 Layout.fillWidth: true
+            }
+            IconButton {
+                visible: app.sheets.connected
+                enabled: !app.sheets.busy
+                iconSource: "qrc:/qt/qml/MeetUP/assets/icons/cloud.svg"
+                ToolTip.text: "Обновить статистику"
+                onClicked: app.sheets.pullStats()
             }
             IconButton {
                 iconSource: "qrc:/qt/qml/MeetUP/assets/icons/edit.svg"
