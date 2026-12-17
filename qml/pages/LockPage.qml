@@ -7,13 +7,6 @@ import "../components"
 Page {
     id: root
     background: Rectangle { color: Theme.background }
-    Connections {
-        target: app.sheets
-        function onPublicEventLoaded(ev) {
-            app.enterValidatorMode(ev)
-        }
-    }
-
     ColumnLayout {
         anchors.centerIn: parent
         width: Math.min(410, parent.width - 40)
