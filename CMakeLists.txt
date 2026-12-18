@@ -10,8 +10,11 @@ set(CMAKE_AUTORCC ON)
 option(MEETUP_BUILD_TESTS "Build MeetUP domain tests" OFF)
 set(SQLCIPHER_ROOT "" CACHE PATH "SQLCipher installation prefix")
 set(SQLCIPHER_EXTRA_LIBRARIES "" CACHE STRING "Additional SQLCipher link libraries")
-set(MEETUP_OAUTH_CLIENT_ID "" CACHE STRING "Optional embedded OAuth Client ID")
-set(MEETUP_OAUTH_CLIENT_SECRET "" CACHE STRING "Optional embedded OAuth Client Secret")
+set(MEETUP_OAUTH_CLIENT_ID "" CACHE STRING "Optional embedded Google OAuth Client ID")
+set(MEETUP_OAUTH_CLIENT_SECRET "" CACHE STRING "Optional embedded Google OAuth Client Secret")
+set(MEETUP_YANDEX_CLIENT_ID "" CACHE STRING "Optional embedded Yandex OAuth Client ID")
+set(MEETUP_YANDEX_CLIENT_SECRET "" CACHE STRING "Optional embedded Yandex OAuth Client Secret")
+set(MEETUP_SCRIPT_URL "https://script.google.com/macros/s/AKfycbwg1Doa3umwzpdrwI0nBHre3_HRx6J5cI0A4v6789PGClJzqDpgY2Xi7GISuf7OVL051w/exec" CACHE STRING "Shared MeetUP Apps Script web app URL")
 
 find_package(Qt6 6.5 REQUIRED COMPONENTS Quick QuickControls2 QuickDialogs2 Network Multimedia)
 qt_standard_project_setup(REQUIRES 6.5)
@@ -134,7 +137,7 @@ set(APP_SOURCES
     src/QrCodeItem.h src/QrCodeItem.cpp
     src/QrScanner.h src/QrScanner.cpp
     src/AndroidShare.h src/AndroidShare.cpp
-    src/DriveSync.h src/DriveSync.cpp
+    src/SheetsSync.h src/SheetsSync.cpp
     src/AppController.h src/AppController.cpp)
 
 qt_add_executable(appMeetUP MANUAL_FINALIZATION ${APP_SOURCES})
@@ -177,13 +180,23 @@ qt_add_qml_module(appMeetUP
         assets/icons/back-white.svg
         assets/icons/edit-white.svg
         assets/icons/share-white.svg
-        assets/icons/delete-white.svg)
+        assets/icons/delete-white.svg
+        assets/sounds/line_open.mp3
+        assets/sounds/100-k-1-the-same-answer.mp3)
 
 target_include_directories(appMeetUP PRIVATE src ${SQLCIPHER_INCLUDE_DIR})
 if(MEETUP_OAUTH_CLIENT_ID AND MEETUP_OAUTH_CLIENT_SECRET)
     target_compile_definitions(appMeetUP PRIVATE
         MEETUP_OAUTH_CLIENT_ID="${MEETUP_OAUTH_CLIENT_ID}"
         MEETUP_OAUTH_CLIENT_SECRET="${MEETUP_OAUTH_CLIENT_SECRET}")
+endif()
+if(MEETUP_YANDEX_CLIENT_ID AND MEETUP_YANDEX_CLIENT_SECRET)
+    target_compile_definitions(appMeetUP PRIVATE
+        MEETUP_YANDEX_CLIENT_ID="${MEETUP_YANDEX_CLIENT_ID}"
+        MEETUP_YANDEX_CLIENT_SECRET="${MEETUP_YANDEX_CLIENT_SECRET}")
+endif()
+if(MEETUP_SCRIPT_URL)
+    target_compile_definitions(appMeetUP PRIVATE MEETUP_SCRIPT_URL="${MEETUP_SCRIPT_URL}")
 endif()
 target_link_libraries(appMeetUP PRIVATE
     Qt6::Quick Qt6::QuickControls2 Qt6::QuickDialogs2 Qt6::Network Qt6::Multimedia
@@ -204,8 +217,8 @@ if(ANDROID)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_MIN_SDK_VERSION 28)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_COMPILE_SDK_VERSION 35)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_TARGET_SDK_VERSION 35)
-    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_CODE 5)
-    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_NAME 1.0.4)
+    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_CODE 30)
+    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_NAME 1.0.29)
     set(ANDROID_EXTRA_LIBS)
     foreach(candidate ${SQLCIPHER_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY} ${OPENSSL_SSL_LIBRARY})
         if(candidate MATCHES "\\.so(\\..*)?$")
