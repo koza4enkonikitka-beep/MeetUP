@@ -12,11 +12,18 @@ Page {
     property bool validatorOnly: false
     property bool resultVisible: false
     property var scanResult: ({})
+    onResultVisibleChanged: {
+        if (!resultVisible) return
+        if (scanResult.kind === "green") allowedSound.play()
+        else if (scanResult.kind === "orange" || scanResult.kind === "red") errorSound.play()
+    }
     readonly property bool activePage: validatorOnly ? app.validatorMode : root.StackView.status === StackView.Active
     readonly property bool hasEvent: app.validatorMode ? (app.publicEvent && app.publicEvent.code && app.publicEvent.code.length > 0) : (eventBox.currentValue && eventBox.currentValue !== "__code__")
     background: Rectangle { color: Theme.background }
 
     MediaDevices { id: mediaDevices }
+    SoundEffect { id: allowedSound; source: "qrc:/qt/qml/MeetUP/assets/sounds/line_open.mp3" }
+    SoundEffect { id: errorSound; source: "qrc:/qt/qml/MeetUP/assets/sounds/100-k-1-the-same-answer.mp3" }
     Settings {
         id: cameraSettings
         category: "Validator"

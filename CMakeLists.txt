@@ -178,7 +178,9 @@ qt_add_qml_module(appMeetUP
         assets/icons/back-white.svg
         assets/icons/edit-white.svg
         assets/icons/share-white.svg
-        assets/icons/delete-white.svg)
+        assets/icons/delete-white.svg
+        assets/sounds/line_open.mp3
+        assets/sounds/100-k-1-the-same-answer.mp3)
 
 target_include_directories(appMeetUP PRIVATE src ${SQLCIPHER_INCLUDE_DIR})
 if(MEETUP_OAUTH_CLIENT_ID AND MEETUP_OAUTH_CLIENT_SECRET)
@@ -208,8 +210,8 @@ if(ANDROID)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_MIN_SDK_VERSION 28)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_COMPILE_SDK_VERSION 35)
     set_property(TARGET appMeetUP PROPERTY QT_ANDROID_TARGET_SDK_VERSION 35)
-    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_CODE 23)
-    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_NAME 1.0.22)
+    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_CODE 24)
+    set_property(TARGET appMeetUP PROPERTY QT_ANDROID_VERSION_NAME 1.0.23)
     set(ANDROID_EXTRA_LIBS)
     foreach(candidate ${SQLCIPHER_LIBRARY} ${OPENSSL_CRYPTO_LIBRARY} ${OPENSSL_SSL_LIBRARY})
         if(candidate MATCHES "\\.so(\\..*)?$")
