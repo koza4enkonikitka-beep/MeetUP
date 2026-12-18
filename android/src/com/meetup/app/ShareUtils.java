@@ -2,10 +2,13 @@ package com.meetup.app;
 
 import android.content.Context;
 import android.content.Intent;
+import android.media.MediaPlayer;
 import android.net.Uri;
 import androidx.core.content.FileProvider;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
 
 public final class ShareUtils {
@@ -22,6 +25,29 @@ public final class ShareUtils {
         Intent chooser = Intent.createChooser(send, "Отправить билет");
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         context.startActivity(chooser);
+    }
+
+    public static void playSound(Context context, boolean approved) {
+        MediaPlayer player = MediaPlayer.create(context, approved ? R.raw.line_open : R.raw.scan_error);
+        if (player == null)
+            return;
+        player.setOnCompletionListener(MediaPlayer::release);
+        player.start();
+    }
+
+    public static byte[] readBytes(Context context, String uriString) {
+        try (InputStream input = context.getContentResolver().openInputStream(Uri.parse(uriString));
+             ByteArrayOutputStream output = new ByteArrayOutputStream()) {
+            if (input == null)
+                return null;
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = input.read(buffer)) != -1)
+                output.write(buffer, 0, count);
+            return output.toByteArray();
+        } catch (IOException | SecurityException exception) {
+            return null;
+        }
     }
 
     public static boolean writeBytes(Context context, String uriString, byte[] data) {

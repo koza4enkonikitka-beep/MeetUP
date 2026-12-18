@@ -80,6 +80,7 @@ public:
     Q_INVOKABLE QString ticketPath(const QString &guestId);
     Q_INVOKABLE bool shareTicket(const QString &path);
     Q_INVOKABLE void requestCameraPermission();
+    Q_INVOKABLE void playValidationSound(bool approved);
     Q_INVOKABLE void refresh();
 
 signals:

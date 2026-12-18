@@ -9,7 +9,9 @@
 #include <QFileInfo>
 #include <QImage>
 #include <QPermissions>
+#include <QImageReader>
 #include <QRandomGenerator>
+#include <QSaveFile>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QUrl>
@@ -152,20 +154,32 @@ QString AppController::importTicketTemplate(const QString &sourcePath, int layou
     if (sourcePath.isEmpty())
         return {};
     const QFileInfo src(sourcePath);
+    QString readError;
+    const QByteArray data = AndroidShare::readBytes(sourcePath, &readError);
+    if (data.isEmpty()) {
+        emit notification(readError.isEmpty() ? QStringLiteral("Не удалось прочитать изображение.") : readError);
+        return {};
+    }
+    QImageReader reader(data);
+    const QString extension = reader.format().toLower();
     const QStringList allowed = {QStringLiteral("png"), QStringLiteral("jpg"),
                                  QStringLiteral("jpeg"), QStringLiteral("webp")};
-    if (!allowed.contains(src.suffix().toLower())) {
+    if (!allowed.contains(extension)) {
         emit notification(QStringLiteral("Поддерживаются PNG, JPG, WEBP."));
         return {};
     }
     QString destName = src.completeBaseName();
-    QString destPath = templatesDir() + QLatin1Char('/') + destName + QLatin1Char('.') + src.suffix().toLower();
+    if (destName.isEmpty() || destName.startsWith(QLatin1Char(':')) || destName.contains(QLatin1Char('%')))
+        destName = QStringLiteral("template");
+    const QString baseName = destName;
+    QString destPath = templatesDir() + QLatin1Char('/') + destName + QLatin1Char('.') + extension;
     for (int i = 2; QFileInfo::exists(destPath); ++i) {
-        destName = src.completeBaseName() + QStringLiteral("_%1").arg(i);
-        destPath = templatesDir() + QLatin1Char('/') + destName + QLatin1Char('.') + src.suffix().toLower();
+        destName = baseName + QStringLiteral("_%1").arg(i);
+        destPath = templatesDir() + QLatin1Char('/') + destName + QLatin1Char('.') + extension;
     }
-    if (!QFile::copy(sourcePath, destPath)) {
-        emit notification(QStringLiteral("Не удалось скопировать файл шаблона."));
+    QSaveFile output(destPath);
+    if (!output.open(QIODevice::WriteOnly) || output.write(data) != data.size() || !output.commit()) {
+        emit notification(QStringLiteral("Не удалось сохранить файл шаблона."));
         return {};
     }
     QSettings().setValue(QStringLiteral("ticketTemplates/layout/") + destName, layout == 1 ? 1 : 0);
@@ -366,6 +380,15 @@ void AppController::requestCameraPermission()
     qApp->requestPermission(QCameraPermission(), this, [this](const QPermission &) {
         emit cameraPermissionChanged();
     });
+#endif
+}
+
+void AppController::playValidationSound(bool approved)
+{
+#ifdef Q_OS_ANDROID
+    const QJniObject context = QNativeInterface::QAndroidApplication::context();
+    QJniObject::callStaticMethod<void>("com/meetup/app/ShareUtils", "playSound",
+        "(Landroid/content/Context;Z)V", context.object(), approved);
 #endif
 }
 

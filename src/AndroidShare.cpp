@@ -38,6 +38,50 @@ bool AndroidShare::sharePng(const QString &absolutePath, QString *error)
 #endif
 }
 
+QByteArray AndroidShare::readBytes(const QString &source, QString *error)
+{
+    if (!source.startsWith(QStringLiteral("content://"))) {
+        const QUrl url(source);
+        QFile file(url.isLocalFile() ? url.toLocalFile() : source);
+        if (!file.open(QIODevice::ReadOnly)) {
+            if (error)
+                *error = file.errorString();
+            return {};
+        }
+        return file.readAll();
+    }
+#ifdef Q_OS_ANDROID
+    const QJniObject context = QNativeInterface::QAndroidApplication::context();
+    const QJniObject uri = QJniObject::fromString(source);
+    const QJniObject result = QJniObject::callStaticObjectMethod(
+        "com/meetup/app/ShareUtils", "readBytes",
+        "(Landroid/content/Context;Ljava/lang/String;)[B",
+        context.object(), uri.object());
+    QJniEnvironment environment;
+    if (environment->ExceptionCheck()) {
+        environment->ExceptionClear();
+        if (error)
+            *error = QStringLiteral("Android не смог прочитать изображение.");
+        return {};
+    }
+    if (!result.isValid()) {
+        if (error)
+            *error = QStringLiteral("Android не смог прочитать изображение.");
+        return {};
+    }
+    jbyteArray bytes = static_cast<jbyteArray>(result.object());
+    const jsize size = environment->GetArrayLength(bytes);
+    QByteArray data(size, Qt::Uninitialized);
+    environment->GetByteArrayRegion(bytes, 0, size, reinterpret_cast<jbyte *>(data.data()));
+    environment->DeleteLocalRef(bytes);
+    return data;
+#else
+    if (error)
+        *error = QStringLiteral("Этот адрес изображения не поддерживается.");
+    return {};
+#endif
+}
+
 bool AndroidShare::writeBytes(const QString &target, const QByteArray &data, QString *error)
 {
     if (!target.startsWith(QStringLiteral("content://"))) {
