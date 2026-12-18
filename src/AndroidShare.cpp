@@ -73,7 +73,6 @@ QByteArray AndroidShare::readBytes(const QString &source, QString *error)
     const jsize size = environment->GetArrayLength(bytes);
     QByteArray data(size, Qt::Uninitialized);
     environment->GetByteArrayRegion(bytes, 0, size, reinterpret_cast<jbyte *>(data.data()));
-    environment->DeleteLocalRef(bytes);
     return data;
 #else
     if (error)
