@@ -5,6 +5,7 @@
 #include <QBuffer>
 #include <QCoreApplication>
 #include <QDir>
+#include <QDebug>
 #include <QFile>
 #include <QFileInfo>
 #include <QImage>
@@ -156,11 +157,15 @@ QString AppController::importTicketTemplate(const QString &sourcePath, int layou
     const QFileInfo src(sourcePath);
     QString readError;
     const QByteArray data = AndroidShare::readBytes(sourcePath, &readError);
+
     if (data.isEmpty()) {
         emit notification(readError.isEmpty() ? QStringLiteral("Не удалось прочитать изображение.") : readError);
         return {};
     }
-    QImageReader reader(data);
+    QBuffer buffer;
+    buffer.setData(data);
+    buffer.open(QIODevice::ReadOnly);
+    QImageReader reader(&buffer);
     const QString extension = reader.format().toLower();
     const QStringList allowed = {QStringLiteral("png"), QStringLiteral("jpg"),
                                  QStringLiteral("jpeg"), QStringLiteral("webp")};
@@ -182,6 +187,7 @@ QString AppController::importTicketTemplate(const QString &sourcePath, int layou
         emit notification(QStringLiteral("Не удалось сохранить файл шаблона."));
         return {};
     }
+
     QSettings().setValue(QStringLiteral("ticketTemplates/layout/") + destName, layout == 1 ? 1 : 0);
     emit customTemplatesChanged();
     emit notification(QStringLiteral("Шаблон «%1» добавлен.").arg(destName));

@@ -173,6 +173,7 @@ Dialog {
         onAccepted: {
             const name = app.importTicketTemplate(selectedFile.toString().replace(/^file:\/\//, ""), layoutBox.currentIndex)
             const pos = app.customTemplates.indexOf(name)
+
             if (pos >= 0)
                 templateBox.currentIndex = 2 + pos
         }
