@@ -86,6 +86,9 @@ test('global events, public lookup, ownership and QR transitions work', () => {
   assert.equal(post(request).kind, 'green');
   assert.equal(post(request).kind, 'green');
   assert.equal(values.Guests[1][5], 1);
+  const stats = post({ action: 'getOrganizerStats', ownerToken: 'a'.repeat(64) });
+  assert.equal(stats.ok, true);
+  assert.equal(stats.guests[0].status, 1);
   assert.equal(post({ action: 'validateQr', code: code1, payload: 'MUP1.test', exitMode: false, requestId: crypto.randomUUID() }).kind, 'orange');
 
   const otherOwner = post({ action: 'upsertEvents', ownerToken: 'b'.repeat(64), events: [{ id: id1, name: 'Hacked', venue: 'Hall', startAt: '16.12.2026 20:00', guests: [] }] });

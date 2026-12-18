@@ -453,6 +453,12 @@ bool Database::deleteGuest(const QString &guestId)
     return execute(QStringLiteral("DELETE FROM guests WHERE id=?;"), {guestId});
 }
 
+bool Database::updateGuestStats(const QString &guestId, int status, int entries, int exits)
+{
+    return execute(QStringLiteral("UPDATE guests SET status=?, entries=?, exits=? WHERE id=?;"),
+                   {status, entries, exits, guestId});
+}
+
 EventCounts Database::counts(const QString &eventId)
 {
     EventCounts result;

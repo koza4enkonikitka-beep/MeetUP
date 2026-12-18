@@ -408,6 +408,41 @@ void SheetsSync::sync()
     });
 }
 
+void SheetsSync::refreshStats()
+{
+    if (m_busy || !m_connected)
+        return;
+    const QString ownerToken = m_settings.value(QStringLiteral("sheets/ownerToken")).toString();
+    if (ownerToken.size() != 64)
+        return;
+    setBusy(true);
+    postAction(QJsonObject{
+        {QStringLiteral("action"), QStringLiteral("getOrganizerStats")},
+        {QStringLiteral("ownerToken"), ownerToken}
+    }, [this](bool ok, const QJsonObject &res) {
+        setBusy(false);
+        if (!ok || !res.value(QStringLiteral("ok")).toBool())
+            return;
+        bool changed = false;
+        const auto guests = res.value(QStringLiteral("guests")).toArray();
+        for (const QJsonValue &value : guests) {
+            const QJsonObject guest = value.toObject();
+            const QString id = guest.value(QStringLiteral("id")).toString();
+            const auto current = m_database->guest(id);
+            if (!current)
+                continue;
+            const int status = guest.value(QStringLiteral("status")).toInt();
+            const int entries = guest.value(QStringLiteral("entries")).toInt();
+            const int exits = guest.value(QStringLiteral("exits")).toInt();
+            if (current->status == status && current->entries == entries && current->exits == exits)
+                continue;
+            changed = m_database->updateGuestStats(id, status, entries, exits) || changed;
+        }
+        if (changed)
+            emit statsUpdated();
+    });
+}
+
 void SheetsSync::joinAsValidator(const QString &uuid)
 {
     if (m_busy)

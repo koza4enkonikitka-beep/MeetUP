@@ -46,6 +46,7 @@ AppController::AppController(QObject *parent)
     connect(&m_database, &Database::replaced, this, &AppController::refresh);
     connect(&m_database, &Database::eventCodeChanged, this, &AppController::refresh);
     connect(&m_sheets, &SheetsSync::publicEventLoaded, this, &AppController::enterValidatorMode);
+    connect(&m_sheets, &SheetsSync::statsUpdated, this, &AppController::refresh);
     connect(&m_sheets, &SheetsSync::statusChanged, this, [this]() {
         if (!m_sheets.status().isEmpty())
             emit notification(m_sheets.status());

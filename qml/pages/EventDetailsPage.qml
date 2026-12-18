@@ -9,7 +9,17 @@ Page {
     property string eventId: ""
     property var info: ({})
     background: Rectangle { color: Theme.background }
-    Component.onCompleted: { app.selectEvent(eventId); info = app.eventById(eventId) }
+    Component.onCompleted: {
+        app.selectEvent(eventId)
+        info = app.eventById(eventId)
+        app.sheets.refreshStats()
+    }
+    Timer {
+        interval: 4000
+        repeat: true
+        running: root.StackView.status === StackView.Active && app.unlocked && app.sheets.connected
+        onTriggered: app.sheets.refreshStats()
+    }
     Connections {
         target: app.eventModel
         function onModelReset() { root.info = app.eventById(root.eventId) }

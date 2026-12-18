@@ -38,6 +38,7 @@ public:
     bool saveGuest(Guest *guest);
     bool setEventCode(const QString &eventId, const QString &code);
     bool deleteGuest(const QString &guestId);
+    bool updateGuestStats(const QString &guestId, int status, int entries, int exits);
     EventCounts counts(const QString &eventId);
 
     QString guestQr(const QString &guestId) const;
