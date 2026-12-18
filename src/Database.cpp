@@ -334,7 +334,7 @@ bool Database::migrateTemplates()
     return true;
 }
 
-QList<Event> Database::events()
+QList<Event> Database::events() const
 {
     QList<Event> result;
     query(QStringLiteral(R"SQL(
@@ -371,14 +371,17 @@ bool Database::saveEvent(Event *event)
     const bool creating = event->id.isEmpty();
     if (creating) {
         event->id = newId();
-        bool unique = false;
-        while (!unique) {
-            event->code = Crypto::randomCode();
-            int collisions = 0;
-            if (!query(QStringLiteral("SELECT count(*) FROM events WHERE code=?;"), {event->code},
-                       [&collisions](sqlite3_stmt *statement) { collisions = sqlite3_column_int(statement, 0); }))
+        for (int attempt = 0; attempt < 100; ++attempt) {
+            event->code = Crypto::randomCode(8);
+            bool exists = false;
+            query(QStringLiteral("SELECT 1 FROM events WHERE code=? LIMIT 1;"), {event->code},
+                  [&exists](sqlite3_stmt *) { exists = true; });
+            if (!exists)
+                break;
+            if (attempt == 99) {
+                setError(QStringLiteral("Не удалось создать уникальный код мероприятия."));
                 return false;
-            unique = collisions == 0;
+            }
         }
     }
     event->ticketTemplate = qBound(-1, event->ticketTemplate, 999);
@@ -418,12 +421,33 @@ bool Database::saveGuest(Guest *guest)
 {
     if (!guest)
         return false;
-    guest->fullName = guest->fullName.trimmed();
+    guest->fullName = guest->fullName.simplified();
     guest->comment = guest->comment.trimmed();
     if (guest->fullName.isEmpty() || guest->eventId.isEmpty()) {
         setError(QStringLiteral("Введите ФИО гостя."));
         return false;
     }
+
+    // Проверка дублей в C++ (SQLite NOCASE не учитывает регистр кириллицы).
+    const QString targetName = guest->fullName.toCaseFolded();
+    const QString targetComment = guest->comment.simplified().toCaseFolded();
+    const QList<Guest> existingGuests = guests(guest->eventId);
+    for (const Guest &existing : existingGuests) {
+        if (!guest->id.isEmpty() && existing.id == guest->id)
+            continue;
+        if (existing.fullName.simplified().toCaseFolded() != targetName)
+            continue;
+        const QString existingComment = existing.comment.simplified().toCaseFolded();
+        if (targetComment.isEmpty()) {
+            setError(QStringLiteral("Гость с таким ФИО уже есть. Если это тёзка, укажите комментарий (например, телефон или компанию), чтобы их различать."));
+            return false;
+        }
+        if (existingComment == targetComment) {
+            setError(QStringLiteral("Гость с таким ФИО и комментарием уже есть в этом мероприятии."));
+            return false;
+        }
+    }
+
     const bool creating = guest->id.isEmpty();
     if (creating)
         guest->id = newId();
@@ -433,6 +457,24 @@ bool Database::saveGuest(Guest *guest)
                   {guest->id, guest->eventId, guest->fullName, guest->comment, timestamp, timestamp})
         : execute(QStringLiteral("UPDATE guests SET full_name=?, comment=?, updated_at=? WHERE id=?;"),
                   {guest->fullName, guest->comment, timestamp, guest->id});
+}
+
+bool Database::setEventCode(const QString &eventId, const QString &code)
+{
+    if (eventId.isEmpty() || code.isEmpty())
+        return false;
+    if (!execute(QStringLiteral("UPDATE events SET code=?, updated_at=? WHERE id=?;"), {code, nowUtc(), eventId}))
+        return false;
+    emit eventCodeChanged();
+    return true;
+}
+
+bool Database::updateGuestStats(const QString &guestId, int status, int entries, int exits)
+{
+    if (guestId.isEmpty())
+        return false;
+    return execute(QStringLiteral("UPDATE guests SET status=?, entries=?, exits=?, updated_at=? WHERE id=?;"),
+                   {status == 1 ? 1 : 0, qMax(0, entries), qMax(0, exits), nowUtc(), guestId});
 }
 
 bool Database::deleteGuest(const QString &guestId)
