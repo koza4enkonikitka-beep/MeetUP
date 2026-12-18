@@ -448,15 +448,17 @@ bool Database::setEventCode(const QString &eventId, const QString &code)
     return true;
 }
 
+bool Database::updateGuestStats(const QString &guestId, int status, int entries, int exits)
+{
+    if (guestId.isEmpty())
+        return false;
+    return execute(QStringLiteral("UPDATE guests SET status=?, entries=?, exits=?, updated_at=? WHERE id=?;"),
+                   {status == 1 ? 1 : 0, qMax(0, entries), qMax(0, exits), nowUtc(), guestId});
+}
+
 bool Database::deleteGuest(const QString &guestId)
 {
     return execute(QStringLiteral("DELETE FROM guests WHERE id=?;"), {guestId});
-}
-
-bool Database::updateGuestStats(const QString &guestId, int status, int entries, int exits)
-{
-    return execute(QStringLiteral("UPDATE guests SET status=?, entries=?, exits=? WHERE id=?;"),
-                   {status, entries, exits, guestId});
 }
 
 EventCounts Database::counts(const QString &eventId)

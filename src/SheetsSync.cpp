@@ -401,6 +401,15 @@ void SheetsSync::sync()
                 m_database->setEventCode(entry.value(QStringLiteral("id")).toString(),
                                          entry.value(QStringLiteral("code")).toString());
             }
+            const auto stats = res.value(QStringLiteral("guestStats")).toArray();
+            for (const QJsonValue &value : stats) {
+                const QJsonObject entry = value.toObject();
+                m_database->updateGuestStats(entry.value(QStringLiteral("id")).toString(),
+                                             entry.value(QStringLiteral("status")).toInt(),
+                                             entry.value(QStringLiteral("entries")).toInt(),
+                                             entry.value(QStringLiteral("exits")).toInt());
+            }
+            emit statsUpdated();
             setStatus(QStringLiteral("Опубликовано мероприятий: %1").arg(count));
         } else {
             setStatus(res.value(QStringLiteral("error")).toString(QStringLiteral("Ошибка публикации.")));
@@ -410,7 +419,7 @@ void SheetsSync::sync()
 
 void SheetsSync::refreshStats()
 {
-    if (m_busy || !m_connected)
+    if (m_busy || !m_connected || !m_database->isOpen() || m_scriptUrl.isEmpty())
         return;
     const QString ownerToken = m_settings.value(QStringLiteral("sheets/ownerToken")).toString();
     if (ownerToken.size() != 64)

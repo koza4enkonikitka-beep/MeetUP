@@ -69,6 +69,17 @@ function upsertEvents(input) {
     const guestsSh = getSheet("Guests");
     const events = eventsSh.getDataRange().getValues();
     const codes = [];
+    const guestStats = [];
+    const existingGuestsRows = guestsSh.getDataRange().getValues();
+    const existingByGuestId = {};
+    for (let i = 1; i < existingGuestsRows.length; ++i) {
+      const r = existingGuestsRows[i];
+      existingByGuestId[String(r[0])] = {
+        status: Number(r[4]) === 1 ? 1 : 0,
+        entries: Number(r[5]) || 0,
+        exits: Number(r[6]) || 0
+      };
+    }
 
     for (const inputEvent of input.events) {
       cleanEvent(inputEvent);
@@ -91,12 +102,24 @@ function upsertEvents(input) {
       for (let i = guestsSh.getLastRow(); i > 1; --i) {
         if (String(guestsSh.getRange(i, 2).getValue()) === inputEvent.id) guestsSh.deleteRow(i);
       }
-      inputEvent.guests.forEach(guest => guestsSh.appendRow([
-        guest.id, inputEvent.id, guest.fullName, guest.comment,
-        Number(guest.status) === 1 ? 1 : 0, Number(guest.entries) || 0, Number(guest.exits) || 0, guest.qr
-      ]));
+      inputEvent.guests.forEach(guest => {
+        let status = Number(guest.status) === 1 ? 1 : 0;
+        let entries = Number(guest.entries) || 0;
+        let exits = Number(guest.exits) || 0;
+        const remote = existingByGuestId[String(guest.id)];
+        if (remote && (remote.entries + remote.exits) > (entries + exits)) {
+          status = remote.status;
+          entries = remote.entries;
+          exits = remote.exits;
+        }
+        guestsSh.appendRow([
+          guest.id, inputEvent.id, guest.fullName, guest.comment,
+          status, entries, exits, guest.qr
+        ]);
+        guestStats.push({ id: guest.id, status, entries, exits });
+      });
     }
-    return { ok: true, codes };
+    return { ok: true, codes, guestStats };
   } finally {
     lock.releaseLock();
   }
@@ -187,11 +210,36 @@ function validateQr(input) {
   }
 }
 
+function getOwnerStats(input) {
+  if (typeof input.ownerToken !== "string" || !/^[0-9a-f]{64}$/i.test(input.ownerToken)) {
+    throw new Error("Некорректный ключ организатора.");
+  }
+  const ownerHash = hashToken(input.ownerToken);
+  const events = getSheet("Events").getDataRange().getValues();
+  const ownedEventIds = new Set();
+  for (let i = 1; i < events.length; ++i) {
+    if (String(events[i][6]) === ownerHash) ownedEventIds.add(String(events[i][0]));
+  }
+  const guests = getSheet("Guests").getDataRange().getValues();
+  const guestStats = [];
+  for (let i = 1; i < guests.length; ++i) {
+    if (!ownedEventIds.has(String(guests[i][1]))) continue;
+    guestStats.push({
+      id: String(guests[i][0]),
+      status: Number(guests[i][4]) === 1 ? 1 : 0,
+      entries: Number(guests[i][5]) || 0,
+      exits: Number(guests[i][6]) || 0
+    });
+  }
+  return { ok: true, guestStats };
+}
+
 function doPost(e) {
   try {
     const input = JSON.parse(e.postData.contents);
     let result;
     if (input.action === "upsertEvents") result = upsertEvents(input);
+    else if (input.action === "getOwnerStats") result = getOwnerStats(input);
     else if (input.action === "getPublicEvent") result = getPublicEvent(input);
     else if (input.action === "getOrganizerStats") result = getOrganizerStats(input);
     else if (input.action === "validateQr") result = validateQr(input);

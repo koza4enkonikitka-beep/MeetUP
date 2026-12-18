@@ -45,6 +45,13 @@ Page {
                 Layout.fillWidth: true
             }
             IconButton {
+                visible: app.sheets.connected
+                enabled: !app.sheets.busy
+                iconSource: "qrc:/qt/qml/MeetUP/assets/icons/cloud.svg"
+                ToolTip.text: "Обновить статистику"
+                onClicked: app.sheets.pullStats()
+            }
+            IconButton {
                 iconSource: "qrc:/qt/qml/MeetUP/assets/icons/edit.svg"
                 ToolTip.text: "Редактировать"
                 onClicked: eventDialog.openFor(root.info)
